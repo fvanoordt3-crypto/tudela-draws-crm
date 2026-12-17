@@ -252,7 +252,7 @@ export async function MyCalendar({
   const hasToday = viewHasToday(view, anchor, today);
   const nav = { prev: href(view, stepAnchor(view, anchor, -1)), next: href(view, stepAnchor(view, anchor, 1)), today: href(view, today) };
   const title = view === "day" ? dayTitle(anchor, lang) : view === "month" ? monthName(anchor, lang) : monthTitle(monday, lang);
-  const VIEW_NAME: Record<CalView, [string, string]> = { day: ["Day", "Giorno"], week: ["Week", "Settimana"], month: ["Month", "Mese"], list: ["List", "Elenco"] };
+  const VIEW_NAME: Record<CalView, [string, string]> = { day: ["Day", "Día"], week: ["Week", "Semana"], month: ["Month", "Mes"], list: ["List", "Lista"] };
   const VIEW_KEY: Record<CalView, string> = { day: "D", week: "W", month: "M", list: "A" };
   const rel = relativeWeek(monday, today, lang);
   const nextPlanned = log.plans.length;

@@ -68,7 +68,7 @@ export function parsePeriod(raw: string | undefined, def = "28d", today = localD
 }
 
 const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const MONTHS_IT = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+const MONTHS_IT = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]; // Spanish ("it" = Spanish in this app)
 export const monthName = (m: number, lang: "it" | "en", short = false) => {
   const s = (lang === "it" ? MONTHS_IT : MONTHS_EN)[m - 1];
   return short ? s.slice(0, 3).replace(/^./, (c) => c.toUpperCase()) : lang === "it" ? s : s;
