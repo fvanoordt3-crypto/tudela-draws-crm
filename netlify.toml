@@ -1,0 +1,4 @@
+# Build the live site and pull-request previews (previews cost no build credits);
+# skip other branch builds.
+[build]
+  ignore = 'if [ "$CONTEXT" = "production" ] || [ "$CONTEXT" = "deploy-preview" ]; then exit 1; else exit 0; fi'

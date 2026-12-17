@@ -1,0 +1,18 @@
+// Cloudflare Workers (free plan) hosting for Maestri CRM, via the OpenNext adapter.
+// Build: npx opennextjs-cloudflare build   Deploy: npx opennextjs-cloudflare deploy
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "maestri-crm",
+  "main": "cloudflare-worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Keep variables set in the Cloudflare dashboard (ALLOWED_SIGNUP_DOMAINS, OWN_EMAIL_DOMAINS) on each deploy.
+  "keep_vars": true,
+  // Plain (non-secret) settings, kept here so a deploy can never drop them. Secrets stay in the dashboard.
+  "vars": {
+    "GOOGLE_CLIENT_ID": "684285902463-q2fholpcurktl1r471oquptkspts14a0.apps.googleusercontent.com",
+    "MAIL_ADDRESS": "Maestri d'Italia Inc., 1674 W Garden Road, Vineland, NJ 08360"
+  },
+  "observability": { "enabled": true }
+}

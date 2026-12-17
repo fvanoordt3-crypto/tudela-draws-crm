@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/* Tudela Draws CRM design tokens: warm sand neutrals with a Pacific teal accent. */
+@theme {
+  --color-brand-50: #ecfbfb;
+  --color-brand-100: #d0f4f4;
+  --color-brand-500: #0e8a94;
+  --color-brand-600: #0b717a;
+  --color-brand-700: #095a61;
+  --color-ink: #1c1917;
+  --color-muted: #78716c;
+  --color-line: #e7e5e4;
+  --color-canvas: #faf9f7;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html, body {
+  /* Nothing may push the page sideways on a phone: the screen always fits. */
+  overflow-x: clip;
+  max-width: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tables with many rows stay readable on phones */
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Long emails, links and names wrap instead of widening the page. */
+a, p, dd, td, span, h1, h2, h3 { overflow-wrap: break-word; }
+img, video, canvas, svg { max-width: 100%; }
+/* Map layers draw on an SVG wider than its (zero-width) pane: the rule above squeezed the state
+   colors on the territory map to nothing. Leaflet only exempts its own overlay pane, so exempt ours too. */
+.leaflet-pane svg { max-width: none !important; max-height: none !important; }
+/* Bold state names on the territory map, readable over any rep color (white halo). */
+.state-label { background: none; border: 0; }
+.state-label span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-weight: 800; letter-spacing: 0.02em; color: #1c1917; font-family: system-ui, sans-serif; text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 1px 1px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff; }
+/* Phones: text boxes at 16px so the iPhone does not zoom in when one is tapped. */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px; }
+}
+
+/* The thin line at the top while a page is on its way (see components/nav-progress.tsx). */
+@keyframes nav-progress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(400%); }
+}
+.nav-progress { animation: nav-progress 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress { animation: none; width: 100%; opacity: 0.6; }
+}
+
+/* First-login tour: the menu item or button the current step talks about. */
+.tour-glow {
+  position: relative;
+  z-index: 60;
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--color-brand-500, #c2410c);
+  animation: tour-pulse 1.4s ease-in-out infinite;
+}
+@keyframes tour-pulse { 50% { box-shadow: 0 0 0 3px #fff, 0 0 0 9px var(--color-brand-500, #c2410c); } }
+
+/* Modal: leave room for the round close X on the panel's first header row (a "Logged" badge sat under it, 16 Dec). */
+.modal-body > :is(h2, h3, .flex):first-child,
+.modal-body > :first-child:not(h2, h3, .flex, form) > :is(h2, h3, .flex):first-child,
+.modal-body > form:first-child > :is(h2, h3, .flex):first-child {
+  padding-right: 2.75rem;
+}
