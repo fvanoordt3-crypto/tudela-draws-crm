@@ -170,7 +170,7 @@ export function LoginForms({ t, lang, googleEnabled, signupEnabled, faceId = fal
       )}
       <div className="mt-5 flex justify-center gap-2 text-xs">
         {(["it", "en"] as const).map((l) => (
-          <button key={l} type="button" onClick={() => setLanguage(l)} className={l === lang ? "font-semibold text-ink" : "text-muted"}>{l.toUpperCase()}</button>
+          <button key={l} type="button" onClick={() => setLanguage(l)} className={l === lang ? "font-semibold text-ink" : "text-muted"}>{l === "it" ? "ES" : "EN"}</button>
         ))}
       </div>
     </div>
