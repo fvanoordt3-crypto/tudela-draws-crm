@@ -112,7 +112,7 @@ export async function inviteMember(form: FormData): Promise<InviteResult> {
   if (!/^[^\s@]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(email)) return { error: "Enter a valid email address." };
   if (role !== "rep" && me.role !== "admin") return { error: "Only an admin can add managers or admins." };
   const supabase = await createClient();
-  await supabase.from("signup_allowlist").upsert({ entry: email }, { ignoreDuplicates: true });
+  await supabase.from("signup_allowlist").upsert({ entry: email, role });
   const origin = await siteOrigin();
   const db = adminClient();
   if (!db) {
