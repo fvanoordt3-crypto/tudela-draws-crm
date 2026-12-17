@@ -65,13 +65,13 @@ export function stepSubject(steps: SeqStep[], i: number): string {
 /** A ready-made 4-step sequence to start from, in English and Italian. */
 export const STARTER_STEPS: Record<"en" | "it", SeqStep[]> = {
   en: [
-    { type: "email", day: 0, subject: "Italian specialties for {company}", body: "Hi {first},\n\nI'm {me} from Tudela Draws. We bring authentic Italian charcuterie (prosciutto, salami, mortadella and pre-sliced trays) to stores and distributors across the US.\n\nWould a short call next week make sense to see if a few items fit {company}?\n\nBest,\n{me}" },
+    { type: "email", day: 0, subject: "Original surf art for {company}", body: "Hi {first},\n\nI'm {me} from Tudela Draws. We create original surf art from Lima for tees, towels, caps and capsule collections, and have worked with brands like Billabong.\n\nCould we talk next week to see if a collaboration makes sense for {company}?\n\nBest,\n{me}" },
     { type: "call", day: 3, subject: "", body: "Call to follow up on the first email" },
-    { type: "email", day: 7, subject: "", body: "Hi {first},\n\nJust following up on my note. Happy to send samples of our best sellers if that helps.\n\n{me}" },
-    { type: "email", day: 14, subject: "", body: "Hi {first},\n\nI don't want to fill your inbox, so this is my last note for now. If Italian specialties come up for {company}, just reply here.\n\n{me}" },
+    { type: "email", day: 7, subject: "", body: "Hi {first},\n\nJust following up on my note. Happy to send our brochure with past collaborations if that helps.\n\n{me}" },
+    { type: "email", day: 14, subject: "", body: "Hi {first},\n\nI don't want to fill your inbox, so this is my last note for now. If {company} ever needs original art, just reply here.\n\n{me}" },
   ],
   it: [
-    { type: "email", day: 0, subject: "Arte surf original para {company}", body: "Hola {first},\n\nsoy {me} de Tudela Draws. Creamos arte surf original de Lima aplicado a polos, toallas, gorras y colecciones cápsula, y hemos trabajado con marcas como Billabong y Mis Olas.\n\n¿Podemos conversar la próxima semana para ver si una colaboración tiene sentido para {company}?\n\nSaludos cordiales,\n{me}" },
+    { type: "email", day: 0, subject: "Arte surf original para {company}", body: "Hola {first},\n\nsoy {me} de Tudela Draws. Creamos arte surf original de Lima aplicado a polos, toallas, gorras y colecciones cápsula, y hemos trabajado con marcas como Billabong.\n\n¿Podemos conversar la próxima semana para ver si una colaboración tiene sentido para {company}?\n\nSaludos cordiales,\n{me}" },
     { type: "call", day: 3, subject: "", body: "Llamada de seguimiento al primer correo" },
     { type: "email", day: 7, subject: "", body: "Hola {first},\n\nretomo mi mensaje. Si te sirve, te envío nuestro brochure con colaboraciones anteriores.\n\n{me}" },
     { type: "email", day: 14, subject: "", body: "Hola {first},\n\nno quiero llenar tu bandeja: este es mi último mensaje por ahora. Si en algún momento {company} busca arte original, solo responde aquí.\n\n{me}" },
@@ -92,7 +92,7 @@ export const STARTER_SEQUENCES: Record<"en" | "it", { name: string; steps: SeqSt
         { type: "task", day: 2, subject: "", body: "Send the samples and price sheet promised at the show" },
         { type: "call", day: 7, subject: "", body: "Call: did the samples arrive, what did they think?" },
         { type: "email", day: 14, subject: "", body: "Hi {first},\n\nI hope the samples arrived in good shape. If any of them would work for {company}, I can put together pricing and next steps this week.\n\nBest,\n{me}" },
-        { type: "email", day: 30, subject: "", body: "Hi {first},\n\nA quick last note from me after the show. Whenever Italian specialties come up for {company}, just reply here and I'll take care of it.\n\n{me}" },
+        { type: "email", day: 30, subject: "", body: "Hi {first},\n\nA quick last note from me after the show. Whenever {company} needs original art, just reply here and I'll take care of it.\n\n{me}" },
       ],
     },
     {

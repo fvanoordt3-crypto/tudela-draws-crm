@@ -22,10 +22,10 @@ export async function saveSequence(id: string | null, name: string, rawSteps: un
   const me = await requireProfile();
   if (!canWrite(me)) return { error: "not allowed" };
   const steps = cleanSteps(rawSteps);
-  if (!name.trim()) return { error: "Give the sequence a name." };
-  if (!steps.length) return { error: "Add at least one step." };
+  if (!name.trim()) return { error: "Ponle un nombre a la secuencia." };
+  if (!steps.length) return { error: "Agrega al menos un paso." };
   const firstEmail = steps.find((s) => s.type === "email");
-  if (firstEmail && !firstEmail.subject) return { error: "The first email needs a subject (later ones can reuse it as “Re:”)." };
+  if (firstEmail && !firstEmail.subject) return { error: "El primer correo necesita asunto (los siguientes pueden usar “Re:”)." };
   const supabase = await createClient();
   const row = { name: name.trim().slice(0, 120), steps, shared, updated_at: new Date().toISOString() };
   const res = id
@@ -138,7 +138,7 @@ export async function runDueSteps(): Promise<RunResult> {
     const a = await getAccessToken(supabase);
     if (!a) out.needsMailbox = "Connect your Gmail or Outlook in My account so sequence emails can go out.";
     else if (!isConnection(a)) out.needsMailbox = a.error;
-    else if (!a.canSend) out.needsMailbox = "Your mailbox is connected for the calendar only. Reconnect it in My account and allow “Send email”.";
+    else if (!a.canSend) out.needsMailbox = "Tu correo está conectado solo para el calendario. Vuelve a conectarlo en Configuración y permite “Enviar correo”.";
     mailbox = isConnection(a) && a.canSend ? { provider: a.provider, email: a.email || me.email, token: a.token } : null;
     return mailbox;
   };

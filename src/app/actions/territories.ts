@@ -12,7 +12,7 @@ import { TERRITORY_AREAS } from "@/lib/provinces";
  */
 export async function assignStates(states: string[], repId: string | null, share = false) {
   const me = await requireProfile();
-  if (me.role !== "admin") return { error: "Only the admin can assign territories." };
+  if (me.role !== "admin") return { error: "Solo un administrador asigna zonas." };
   const codes = states.filter((s) => TERRITORY_AREAS.some((p) => p.code === s));
   if (!codes.length) return { error: "No state chosen." };
   const supabase = await createClient();
@@ -23,7 +23,7 @@ export async function assignStates(states: string[], repId: string | null, share
   if (error) return { error: error.message };
   // Team members who have not joined yet hold their states on their sales seat ("seat:<key>").
   const open = (seats ?? []).filter((s) => !s.profile_id);
-  if (repId && !(people ?? []).some((p) => p.id === repId && p.active && (p.role === "rep" || p.role === "manager")) && !open.some((s) => `seat:${s.key}` === repId)) return { error: "Only Account Executives and managers who still sell can have a territory." };
+  if (repId && !(people ?? []).some((p) => p.id === repId && p.active && (p.role === "rep" || p.role === "manager")) && !open.some((s) => `seat:${s.key}` === repId)) return { error: "Solo quienes venden pueden tener una zona." };
   let list = [
     ...(people ?? []).map((p) => ({ id: p.id as string, territory: (p.territory as string | null) ?? null })),
     ...open.map((s) => ({ id: `seat:${s.key}`, territory: (s.territory as string | null) ?? null })),

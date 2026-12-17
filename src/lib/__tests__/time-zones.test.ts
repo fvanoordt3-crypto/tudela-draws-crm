@@ -35,7 +35,7 @@ describe("each AE's own time zone", () => {
     expect(cleanZone("Mars/Base")).toBeNull();
     expect(cleanZone("")).toBeNull();
     expect(cleanZone(42)).toBeNull();
-    expect(zoneName("America/Chicago", "en")).toMatch(/Central/);
-    expect(zoneName("America/Bogota", "en")).toBe("Bogota");
+    expect(zoneName("America/Lima", "it")).toMatch(/Perú/);
+    expect(zoneName("America/Caracas", "en")).toBe("Caracas");
   });
 });

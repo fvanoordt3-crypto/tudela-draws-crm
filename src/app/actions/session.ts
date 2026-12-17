@@ -23,7 +23,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const password = String(form.get("password") ?? "");
   // Strong passwords: 10+ characters with a letter and a number.
   if (password.length < 10 || !/[a-z]/i.test(password) || !/\d/.test(password)) {
-    return { error: "Use at least 10 characters, with letters and at least one number." };
+    return { error: "Usa al menos 10 caracteres, con letras y al menos un número." };
   }
   const supabase = await createClient();
   const origin = (await headers()).get("origin") ?? "";
@@ -33,7 +33,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     options: { data: { full_name: String(form.get("full_name") ?? "").trim() }, emailRedirectTo: `${origin}/auth/callback` },
   });
   // The database refuses emails that are not on the owner's sign-up list.
-  if (error) return { error: /database error|sign-up list/i.test(error.message) ? "This email is not on the sign-up list yet. Ask your manager to add it on the Team page." : error.message };
+  if (error) return { error: /database error|sign-up list/i.test(error.message) ? "Este correo todavía no está en la lista de acceso. Pide a un administrador que lo agregue en Equipo." : error.message };
   // Back to the sign-in form either way (joe, 2 Dec): signed in right away = no email step needed.
   if (data.session) {
     const { data: me } = await supabase.from("profiles").select("active").eq("id", data.session.user.id).maybeSingle();
@@ -81,7 +81,7 @@ export async function setLanguage(lang: "it" | "en") {
 export async function updatePassword(_: FormState, form: FormData): Promise<FormState> {
   const supabase = await createClient();
   const password = String(form.get("password") ?? "");
-  if (password.length < 10 || !/[a-z]/i.test(password) || !/\d/.test(password)) return { error: "Use at least 10 characters, with letters and at least one number." };
+  if (password.length < 10 || !/[a-z]/i.test(password) || !/\d/.test(password)) return { error: "Usa al menos 10 caracteres, con letras y al menos un número." };
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: error.message };
   return { message: "ok" };

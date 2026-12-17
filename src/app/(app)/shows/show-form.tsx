@@ -76,7 +76,7 @@ export function ShowForm({ people, show, seriesNames = [] }: { people: { id: str
         <Select name="kind" defaultValue={show?.kind ?? "national"}>
           <option value="national">{L("National", "Nacional")}</option>
           <option value="regional">{L("Regional", "Regional")}</option>
-          <option value="distributor">{L("Distributor show", "Feria de distribuidor")}</option>
+          <option value="distributor">{L("Distributor show", "Feria B2B / mayoristas")}</option>
         </Select>
       </label>
       <label><Label>{L("City", "Ciudad")}</Label><AddressSearch mode="city" name="city" defaultValue={show?.city ?? ""} placeholder="Miraflores" lang={lang} onPick={(h, el) => { if (h.country === "PE") fillFormFields(el, { state: h.state }); }} /></label>

@@ -14,11 +14,11 @@ const CODES = new Set(PROVINCES.map((p) => p.code));
  */
 export async function saveSalesReach(rows: { companyId: string; states: string[] }[], file: string) {
   const me = await requireProfile();
-  if (!isManager(me)) return { error: "Only the admin or a manager can update where we sell." };
+  if (!isManager(me)) return { error: "Solo un administrador puede cambiar dónde vendemos." };
   const clean = rows
     .map((r) => ({ id: String(r.companyId), states: [...new Set(r.states.map((s) => String(s).toUpperCase()))].filter((s) => CODES.has(s)) }))
     .filter((r) => /^[0-9a-f-]{36}$/i.test(r.id));
-  if (!clean.length) return { error: "Nothing to save." };
+  if (!clean.length) return { error: "No hay nada que guardar." };
   const supabase = await createClient();
   const { data: current, error } = await supabase.from("companies").select("id, custom").in("id", clean.map((r) => r.id));
   if (error) return { error: error.message };

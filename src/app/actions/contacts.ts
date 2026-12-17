@@ -314,7 +314,7 @@ export async function logActivity(form: FormData) {
   // A call logged on a person also belongs to their company, so it shows on the company page.
   let companyId = str(form.get("company_id"));
   if (!companyId && contactId) companyId = (await supabase.from("contacts").select("company_id").eq("id", contactId).maybeSingle()).data?.company_id ?? null;
-  if (!contactId && !companyId) return { error: "Missing contact or company." };
+  if (!contactId && !companyId) return { error: "Falta el contacto o la empresa." };
   // Anyone on the team can log a call with someone a colleague owns: the activity is theirs,
   // but the colleague's contact record (and its next step) stays the colleague's.
   let mine = true;
@@ -566,7 +566,7 @@ export async function updateActivity(id: string, form: FormData) {
   if (me.role === "viewer") return { error: "not allowed" };
   const supabase = await createClient();
   const { data: a } = await supabase.from("activities").select("id, owner_id, contact_id, company_id, type, subject, outcome, body").eq("id", id).maybeSingle();
-  if (!a) return { error: "Activity not found." };
+  if (!a) return { error: "Actividad no encontrada." };
   const full = a.owner_id === me.id || isManager(me);
   const auto = isAutoActivity(a);
   const patch: Record<string, unknown> = {};
@@ -583,7 +583,7 @@ export async function updateActivity(id: string, form: FormData) {
   if (!Object.keys(patch).length) return { ok: true };
   const { data, error } = await supabase.from("activities").update(patch).eq("id", id).select("id");
   if (error) return { error: /column .*note/i.test(error.message) ? "Notes need a one-time database update (crm-import/16-reps-edit-any-contact.sql)." : error.message };
-  if (!data?.length) return { error: "Not saved: this activity could not be changed. No se guardó: no se pudo cambiar esta actividad." };
+  if (!data?.length) return { error: "No se guardó: no se pudo cambiar esta actividad." };
   revalidatePath("/");
   if (a.contact_id) revalidatePath(`/contacts/${a.contact_id}`);
   if (a.company_id) revalidatePath(`/companies/${a.company_id}`);
@@ -596,11 +596,11 @@ export async function deleteActivity(id: string) {
   if (me.role === "viewer") return { error: "not allowed" };
   const supabase = await createClient();
   const { data: a } = await supabase.from("activities").select("id, owner_id, contact_id, company_id").eq("id", id).maybeSingle();
-  if (!a) return { error: "Activity not found." };
-  if (a.owner_id !== me.id && !isManager(me)) return { error: "Only who logged it (or a manager) can delete it." };
+  if (!a) return { error: "Actividad no encontrada." };
+  if (a.owner_id !== me.id && !isManager(me)) return { error: "Solo quien lo registró (o un administrador) puede eliminarlo." };
   const { data, error } = await supabase.from("activities").delete().eq("id", id).select("id");
   if (error) return { error: error.message };
-  if (!data?.length) return { error: "Deleting needs a one-time database update (crm-import/7-edit-activities.sql). Ask joe to run it in Supabase." };
+  if (!data?.length) return { error: "Para eliminar falta una actualización de la base de datos." };
   revalidatePath("/");
   if (a.contact_id) revalidatePath(`/contacts/${a.contact_id}`);
   if (a.company_id) revalidatePath(`/companies/${a.company_id}`);

@@ -23,9 +23,9 @@ export async function itHelpEmail(): Promise<string> {
 /** Admin: where "Contact IT" questions go. */
 export async function setItHelpEmail(email: string): Promise<{ ok?: true; error?: string }> {
   const me = await requireProfile();
-  if (me.role !== "admin") return { error: "Only an admin can change this." };
+  if (me.role !== "admin") return { error: "Solo un administrador puede cambiar esto." };
   const v = emailList(email);
-  if (v === null) return { error: "One of those doesn't look like an email address. Separate several with commas." };
+  if (v === null) return { error: "Uno de esos no parece un correo. Sepáralos con comas." };
   const supabase = await createClient();
   const { error } = await supabase.from("app_settings").upsert({ key: "it_email", value: v || null, updated_by: me.id, updated_at: new Date().toISOString() });
   if (error) return { error: /app_settings/.test(error.message) ? "Run crm-import/20-orders.sql in Supabase first." : error.message };

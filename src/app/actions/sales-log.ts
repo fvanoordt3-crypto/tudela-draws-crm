@@ -29,9 +29,9 @@ export interface SalesLogResult {
 export async function importSalesLog(rows: SalesLogRow[], forRep: string | null): Promise<SalesLogResult> {
   const me = await requireProfile();
   const empty: SalesLogResult = { added: 0, planned: 0, duplicates: 0, newCompanies: [], unknownReps: [], batch: null };
-  if (!canWrite(me)) return { ...empty, error: "Read-only account." };
+  if (!canWrite(me)) return { ...empty, error: "Cuenta de solo lectura." };
   if (!rows.length) return empty;
-  if (rows.length > 2000) return { ...empty, error: "Too many rows: split the file (2,000 lines at most)." };
+  if (rows.length > 2000) return { ...empty, error: "Demasiadas filas: divide el archivo (máximo 2,000)." };
   const supabase = await createClient();
   const tz = await getTz();
   const manager = isManager(me);
