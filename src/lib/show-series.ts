@@ -88,7 +88,7 @@ export function editionNumber(s: ShowEdition, all: ShowEdition[]): number | null
 
 /** "1st year" / "1° anno". */
 export function ordinalYear(n: number, lang: string): string {
-  if (lang === "it") return `${n}° anno`;
+  if (lang === "it") return `${n}.º año`;
   const suf = n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th";
   return `${n}${suf} year`;
 }

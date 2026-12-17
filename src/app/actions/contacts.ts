@@ -386,7 +386,7 @@ export async function completeTask(id: string) {
   revalidatePath("/", "layout");
 }
 
-const TASK_NOT_YOURS = "Only the person it is assigned to (or a manager) can change this task. Solo l'assegnatario (o un manager) può modificare questa attività.";
+const TASK_NOT_YOURS = "Only the person it is assigned to (or a manager) can change this task. Solo la persona asignada (o un manager) puede cambiar esta tarea.";
 
 /** Move a task to another day (keeps its time of day, 9 AM if it had none). */
 export async function rescheduleTask(id: string, day: string) {
@@ -573,7 +573,7 @@ export async function updateActivity(id: string, form: FormData) {
   if (!Object.keys(patch).length) return { ok: true };
   const { data, error } = await supabase.from("activities").update(patch).eq("id", id).select("id");
   if (error) return { error: /column .*note/i.test(error.message) ? "Notes need a one-time database update (crm-import/16-reps-edit-any-contact.sql)." : error.message };
-  if (!data?.length) return { error: "Not saved: this activity could not be changed. Non salvato: non è stato possibile modificare questa attività." };
+  if (!data?.length) return { error: "Not saved: this activity could not be changed. No se guardó: no se pudo cambiar esta actividad." };
   revalidatePath("/");
   if (a.contact_id) revalidatePath(`/contacts/${a.contact_id}`);
   if (a.company_id) revalidatePath(`/companies/${a.company_id}`);
@@ -597,7 +597,7 @@ export async function deleteActivity(id: string) {
   return { ok: true };
 }
 
-const NOT_YOURS = "Not saved: this contact could not be changed (it may have been archived, or a one-time database update is still pending). Non salvato: il contatto non è stato modificato (forse è archiviato, o manca un aggiornamento del database).";
+const NOT_YOURS = "Not saved: this contact could not be changed (it may have been archived, or a one-time database update is still pending). No se guardó: no se pudo cambiar el contacto (puede estar archivado o falta una actualización de la base de datos).";
 
 const QUICK_FIELDS = { buying_role: BUYING_ROLES, relationship: RELATIONSHIPS, status: CONTACT_STATUSES } as const;
 

@@ -437,7 +437,7 @@ export function QuickAddForm({ show, onDone, onCancel, autoFocus = true, company
     });
     if (askApollo || apollo) {
       const why: Record<string, [string, string]> = {
-        found: ["Found on Apollo.io. Tap what is right.", "Trovato su Apollo.io. Tocca ciò che è giusto."],
+        found: ["Found on Apollo.io. Tap what is right.", "Encontrado en Apollo.io. Toca lo que es correcto."],
         need_more: ["For the online search, type the full name and the company, or an email.", "Para la búsqueda en línea escribe nombre, apellido y empresa, o un correo."],
         not_found: ["Apollo.io doesn't know this person. Check LinkedIn by hand below.", "Apollo.io no conoce a esta persona. Revisa LinkedIn a mano abajo."],
         limit: ["Online lookup limit reached for now. Try again later.", "Límite de búsquedas en línea alcanzado. Intenta más tarde."],
@@ -483,8 +483,8 @@ export function QuickAddForm({ show, onDone, onCancel, autoFocus = true, company
     for (const h of shownHints) if (h !== c && !(c && h.field === "province")) applyHint(h);
   };
   const SOURCE: Record<Hint["source"], [string, string]> = {
-    crm: ["already in the CRM", "già nel CRM"], website: ["company's website", "web de la empresa"],
-    email: ["from the email", "dall'email"], apollo: ["Apollo.io", "Apollo.io"],
+    crm: ["already in the CRM", "ya en el CRM"], website: ["company's website", "web de la empresa"],
+    email: ["from the email", "del correo"], apollo: ["Apollo.io", "Apollo.io"],
   };
   const hintLabel = (h: Hint) => h.field === "country" ? countryName(h.value, lang === "it" ? "it" : "en") : h.field === "linkedin_url" ? h.value.replace(/^https?:\/\/(www\.)?/, "") : h.value;
 

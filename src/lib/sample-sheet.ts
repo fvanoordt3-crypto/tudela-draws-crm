@@ -73,7 +73,7 @@ export async function sampleWorkbook(s: CleanSample, rows: SampleRow[], info: Sa
 
   r++;
   merge(`A${r}:H${r}`); set(`A${r}`, "PROCESSING INFO (Internal Use Only)", { bold: true, color: "FFFFFFFF", fill: RED }); r++;
-  field(r++, "LOCATION OF SHIPMENT:", "☐ Lakewood   ☐ Vineland", { fillIn: true });
+  field(r++, "LOCATION OF SHIPMENT:", "☐ Miraflores   ☐ Barranco", { fillIn: true });
   field(r++, "DATE OF SHIPMENT:", "MM/DD/YY", { fillIn: true });
   field(r++, "SHIPPING VECTOR:", "☐ UPS Overnight   ☐ UPS 2 Days   ☐ UPS Ground   ☐ Customer PO   Specify:", { fillIn: true });
   field(r++, "Cost of Shipment:", "$", { fillIn: true });

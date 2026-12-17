@@ -63,7 +63,7 @@ export async function orderWorkbook(o: CleanOrder, info: OrderEmailInfo): Promis
   merge("B2:E2"); set("B2", "Tudela Draws", { bold: true, size: 18, color: RED });
   merge("F2:J2"); set("F2", "SALES ORDER", { bold: true, size: 18, align: "right" });
   ws.getRow(2).height = 28;
-  merge("B3:E3"); set("B3", "1674 W Garden Rd, Vineland, NJ 08360 · 732-901-0949 · Sent from Tudela Draws CRM", { size: 9, color: MUTED });
+  merge("B3:E3"); set("B3", "Lima, Perú · +51 969 552 538 · @tudeladraws · Enviado desde Tudela Draws CRM", { size: 9, color: MUTED });
   merge("F3:J3"); set("F3", `No. ${no}`, { bold: true, align: "right" });
   merge("F4:J4"); set("F4", `Date ${usDate(info.date) ?? ""}`, { align: "right" });
 

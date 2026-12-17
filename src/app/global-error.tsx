@@ -16,12 +16,12 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
     return () => clearTimeout(id);
   }, []);
   return (
-    <html lang="en">
+    <html lang="es">
       <body style={{ fontFamily: "system-ui, sans-serif", display: "grid", placeItems: "center", minHeight: "100vh", margin: 0, background: "#faf9f7" }}>
         <div style={{ maxWidth: 380, padding: 20, textAlign: "center" }}>
-          <p style={{ fontWeight: 600 }}>Tudela Draws CRM didn&apos;t load properly. / Il CRM non si è caricato bene.</p>
-          <p>Nothing was lost. / Nessun dato è andato perso.</p>
-          <button type="button" onClick={() => window.location.reload()} style={{ marginTop: 8, padding: "8px 16px", borderRadius: 8, border: 0, background: "#0b717a", color: "#fff", fontWeight: 600 }}>Reload / Ricarica</button>
+          <p style={{ fontWeight: 600 }}>El CRM no cargó bien. / Tudela Draws CRM didn&apos;t load properly.</p>
+          <p>No se perdió nada. / Nothing was lost.</p>
+          <button type="button" onClick={() => window.location.reload()} style={{ marginTop: 8, padding: "8px 16px", borderRadius: 8, border: 0, background: "#0b717a", color: "#fff", fontWeight: 600 }}>Recargar / Reload</button>
         </div>
       </body>
     </html>

@@ -25,10 +25,10 @@ export const FORMAT_LABEL: Record<ProductFormat, { en: string; it: string }> = {
 };
 
 export const BRAND_LABEL: Record<BrandLine, { en: string; it: string }> = {
-  charcuterie_masters: { en: "Charcuterie Masters", it: "Toallas" },
-  fresh_slice: { en: "Fresh Slice", it: "Polos" },
-  italian_heritage: { en: "Italian Heritage", it: "Gorras" },
-  other: { en: "Other brands", it: "Otros productos" },
+  charcuterie_masters: { en: "Towels", it: "Toallas" },
+  fresh_slice: { en: "Polos", it: "Polos" },
+  italian_heritage: { en: "Caps", it: "Gorras" },
+  other: { en: "Other products", it: "Otros productos" },
 };
 
 interface Named { sku?: string | null; name?: string | null; category?: string | null; brand?: string | null; format?: string | null }

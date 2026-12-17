@@ -10,7 +10,7 @@ import { brandLineOf, compareByFormatThenSku, formatOf, type ProductFormat } fro
 
 /** Customer service needs one week from a complete form (instruction 1 on the paper form). */
 export const SAMPLE_LEAD_DAYS = 7;
-export const PICKUP_SITES = ["Lakewood", "Vineland"] as const;
+export const PICKUP_SITES = ["Miraflores", "Barranco"] as const;
 export type PickupSite = (typeof PICKUP_SITES)[number];
 export const LABEL_OPTIONS = ["front", "back", "none"] as const;
 export type LabelOption = (typeof LABEL_OPTIONS)[number];
@@ -72,7 +72,7 @@ export function validateSample(d: SampleDraft, today: string): { ok: true; sampl
     ship.state = ship.state.trim().toUpperCase();
     problems.push(...addressProblems(ship, { en: "ship-to", it: "envío" }));
   } else if (!(PICKUP_SITES as readonly string[]).includes(d.pickup_site)) {
-    problems.push({ en: "Pick-up: choose Lakewood or Vineland.", it: "Recojo: elige el punto de recojo." });
+    problems.push({ en: "Pick-up: choose Miraflores or Barranco.", it: "Recojo: elige el punto de recojo." });
   }
   const follow = ISO.test(d.follow_up_on ?? "") && d.follow_up_on >= today ? d.follow_up_on : addDays(today, 10);
   if (problems.length) return { ok: false, problems };

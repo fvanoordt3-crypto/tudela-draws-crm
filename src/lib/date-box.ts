@@ -19,6 +19,6 @@ export function formatDay(ymd: string, lang: Lang): string {
 
 /** The warning when someone taps a day before the first allowed one. */
 export function pastDateMessage(lang: Lang, fromToday = true): string {
-  if (lang === "it") return fromToday ? "Non si può scegliere un giorno passato. Scegli oggi o un giorno futuro." : "Quel giorno è troppo presto. Scegli un giorno successivo.";
+  if (lang === "it") return fromToday ? "No puedes elegir un día pasado. Elige hoy o un día posterior." : "Ese día es muy pronto. Elige un día posterior.";
   return fromToday ? "You can't pick a day in the past. Choose today or a later day." : "That day is too early. Choose a later day.";
 }

@@ -24,7 +24,7 @@ import { closeDraft, clearDraft, readDraft, writeDraft } from "@/lib/drafts";
 type Mode = "request" | "given";
 interface Form {
   mode: Mode; contactId: string; recipient: string; phone: string; requestName: string;
-  delivery: "ship" | "pickup"; shipKind: "account" | "other"; ship: Addr; pickup: "" | "Lakewood" | "Vineland";
+  delivery: "ship" | "pickup"; shipKind: "account" | "other"; ship: Addr; pickup: "" | "Miraflores" | "Barranco";
   neededBy: string; labels: LabelOption[]; labelOther: string; catalogs: string[]; catalogOther: string;
   items: SampleItem[]; note: string; followUp: string;
 }

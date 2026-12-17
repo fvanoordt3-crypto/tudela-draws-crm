@@ -15,7 +15,8 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-xl font-bold text-white">TD</div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-black.png" alt="Tudela Draws" className="mx-auto mb-3 h-16 w-auto" />
           <h1 className="text-2xl font-semibold tracking-tight">{who ? L(`Welcome${who.name ? `, ${who.name.split(" ")[0]}` : ""}`, `Bienvenido${who.name ? `, ${who.name.split(" ")[0]}` : ""}`) : "Tudela Draws CRM"}</h1>
           {who && <p className="mt-1 text-sm text-muted">{L("Choose a password and you're in. That's it.", "Elige una contraseña y entras. Eso es todo.")}</p>}
         </div>

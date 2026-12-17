@@ -37,7 +37,7 @@ describe("trade shows by year", () => {
     expect(ordinalYear(2, "en")).toBe("2nd year");
     expect(ordinalYear(3, "en")).toBe("3rd year");
     expect(ordinalYear(11, "en")).toBe("11th year");
-    expect(ordinalYear(5, "it")).toBe("5° anno");
+    expect(ordinalYear(5, "it")).toBe("5.º año");
   });
   it("campaign 'every year' covers the renamed show too", () => {
     const o = showOptions([wff26, wff27]);

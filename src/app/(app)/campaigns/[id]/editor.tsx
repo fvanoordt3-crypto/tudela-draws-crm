@@ -72,7 +72,7 @@ export function Editor({ lang, id, status, initial, manager, reps, canSend, read
       sent += r.sent ?? 0; failed += r.failed ?? 0;
       setProgress({ sent, failed, left: r.left ?? 0 });
       if (r.firstError) setMsg(r.firstError);
-      if ("logError" in r && r.logError) setMsg(`Sent, but not logged on the contacts: ${r.logError} · Inviate, ma non registrate sui contatti`);
+      if ("logError" in r && r.logError) setMsg(`Sent, but not logged on the contacts: ${r.logError} · Enviados, pero no registrados en los contactos`);
       if (r.stopped) { setMsg(r.stopped); break; }
       if (r.done) break;
       // Paced sending: a short pause between groups so the mailbox never sends one big burst.

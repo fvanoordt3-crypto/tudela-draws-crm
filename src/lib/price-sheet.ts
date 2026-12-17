@@ -47,12 +47,12 @@ const T = {
   shelf: { en: "Shelf life", it: "Vencimiento" },
   contact: { en: "Your contact", it: "Tu contacto" },
   note: {
-    en: "Prices in US dollars, per lb for bulk and catch-weight items, per case for pre-sliced. Valid on the date above and subject to change.",
+    en: "Prices in Peruvian soles (S/), per unit. Valid on the date above and subject to change.",
     it: "Precios en soles (S/), por unidad. Válidos a la fecha indicada, sujetos a cambios.",
   },
   page: { en: "Page", it: "Página" },
   terms: {
-    en: "FOB pick-up: you collect from our warehouse in Vineland, NJ. Delivered: we deliver to your door.",
+    en: "Pick-up: collect at our point in Lima. Delivery: we ship it to you.",
     it: "Recojo: recoges en nuestro punto en Lima. Delivery: te lo enviamos.",
   },
 } as const;

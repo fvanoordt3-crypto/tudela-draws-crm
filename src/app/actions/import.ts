@@ -327,7 +327,7 @@ export async function scanBounces(text: string): Promise<{ bounced: number; left
     const { data } = await supabase.from("contacts").select("id").eq("email", email).is("deleted_at", null);
     if (data?.length) {
       l++;
-      await supabase.from("job_change_alerts").insert({ contact_id: data[0].id, source: "auto_reply", detail: `${email}: risposta automatica "non lavora più qui"`, confidence: "high" });
+      await supabase.from("job_change_alerts").insert({ contact_id: data[0].id, source: "auto_reply", detail: `${email}: respuesta automática "ya no trabaja aquí"`, confidence: "high" });
     } else unknown.push(email);
   }
   revalidatePath("/", "layout");

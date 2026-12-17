@@ -61,8 +61,8 @@ export function reportHeader(r: Report, lang: Lang, now = new Date()): string[] 
   const when = dtf(lang === "it" ? "es-PE" : "en-US", { dateStyle: "long", timeStyle: "short" }).format(now);
   return [
     r.title,
-    `${L(lang, "Descargado", "Scaricato")}: ${when}`,
-    `${L(lang, "Filtros", "Filtri")}: ${r.filters.filter(Boolean).length ? r.filters.filter(Boolean).join(" · ") : L(lang, "ninguno", "nessuno")}`,
+    `${L(lang, "Downloaded", "Descargado")}: ${when}`,
+    `${L(lang, "Filters", "Filtros")}: ${r.filters.filter(Boolean).length ? r.filters.filter(Boolean).join(" · ") : L(lang, "none", "ninguno")}`,
   ];
 }
 
@@ -165,8 +165,8 @@ export async function buildXlsx(r: Report, lang: Lang): Promise<Blob> {
   };
 
   if (r.summary?.length) {
-    const ws = wb.addWorksheet(sheetName(L(lang, "Resumen", "Sintesi")), { properties: { tabColor: { argb: argb(BRAND) } } });
-    seen.add(sheetName(L(lang, "Resumen", "Sintesi")).toLowerCase());
+    const ws = wb.addWorksheet(sheetName(L(lang, "Summary", "Resumen")), { properties: { tabColor: { argb: argb(BRAND) } } });
+    seen.add(sheetName(L(lang, "Summary", "Resumen")).toLowerCase());
     title(ws, head[0], 4);
     let n = 5;
     for (const f of r.summary) {
@@ -296,11 +296,11 @@ export async function buildPdf(r: Report, lang: Lang, opts: PdfOptions = {}): Pr
   // Filters as chips.
   const filters = r.filters.filter(Boolean);
   doc.setFont("helvetica", "bold"); doc.setFontSize(7.5); ink(INK2);
-  const lab = `${L(lang, "FILTROS", "FILTRI")}`;
+  const lab = `${L(lang, "FILTERS", "FILTROS")}`;
   doc.text(lab, M, y);
   let cx = M + doc.getTextWidth(lab) + 8;
   doc.setFont("helvetica", "normal"); doc.setFontSize(8);
-  for (const f of filters.length ? filters : [L(lang, "ninguno", "nessuno")]) {
+  for (const f of filters.length ? filters : [L(lang, "none", "ninguno")]) {
     const t = (doc.splitTextToSize(f, CW - 20)[0] as string);
     const w = doc.getTextWidth(t) + 14;
     if (cx + w > W - M) { cx = M; y += 17; }
@@ -425,7 +425,7 @@ export async function buildPdf(r: Report, lang: Lang, opts: PdfOptions = {}): Pr
     // keep a short table in one piece, and never leave a header alone at the bottom of a page
     ensure(28 + lineH * Math.min(text.length + (tot ? 1 : 0), 8));
     header();
-    if (!text.length) { doc.setFont("helvetica", "italic"); ink(INK2); doc.text(L(lang, "Nada que mostrar.", "Niente da mostrare."), M + 5, y + 11); y += lineH; }
+    if (!text.length) { doc.setFont("helvetica", "italic"); ink(INK2); doc.text(L(lang, "Nothing to show.", "Nada que mostrar."), M + 5, y + 11); y += lineH; }
     text.forEach((row, k) => {
       if (y + lineH > BOTTOM) { newPage(); header(); }
       drawRow(row, k, false);
@@ -442,7 +442,7 @@ export async function buildPdf(r: Report, lang: Lang, opts: PdfOptions = {}): Pr
     draw(RULE); doc.setLineWidth(0.6); doc.line(M, H - 32, W - M, H - 32);
     doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); ink("#8c8c8c");
     doc.text(`Tudela Draws CRM · ${made}`, M, H - 20);
-    doc.text(`${L(lang, "Página", "Pagina")} ${p} ${L(lang, "de", "di")} ${pages}`, W - M, H - 20, { align: "right" });
+    doc.text(`${L(lang, "Page", "Página")} ${p} ${L(lang, "of", "de")} ${pages}`, W - M, H - 20, { align: "right" });
   }
   return doc.output("blob");
 }

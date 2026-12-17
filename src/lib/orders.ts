@@ -166,10 +166,10 @@ export function addressProblems(a: Addr | null | undefined, what: { en: string; 
   if (!a) return [{ en: `Add the ${what.en} address.`, it: `Agrega la dirección de ${what.it}.` }];
   a = toAddr(a);
   const need: [string, string, string][] = [];
-  if (!a.street.trim()) need.push(["street", "via", ""]);
-  if (!a.city.trim()) need.push(["city", "città", ""]);
-  if (!US_STATE.test(a.state.trim().toUpperCase())) need.push(["state (2 letters, e.g. NJ)", "stato (2 lettere, es. NJ)", ""]);
-  if (!US_ZIP.test(a.zip.trim())) need.push(["ZIP code (5 digits)", "CAP (5 cifre)", ""]);
+  if (!a.street.trim()) need.push(["street", "calle", ""]);
+  if (!a.city.trim()) need.push(["city", "ciudad", ""]);
+  if (!US_STATE.test(a.state.trim().toUpperCase())) need.push(["department (2 letters, e.g. LI)", "departamento (2 letras, ej. LI)", ""]);
+  if (!US_ZIP.test(a.zip.trim())) need.push(["ZIP code (5 digits)", "código postal (5 dígitos)", ""]);
   if (need.length) miss.push({ en: `${what.en ? `${what.en[0].toUpperCase()}${what.en.slice(1)} address` : "Address"}: add the ${need.map((n) => n[0]).join(", ")}.`, it: `Dirección${what.it ? ` de ${what.it}` : ""}: agrega ${need.map((n) => n[1]).join(", ")}.` });
   return miss;
 }

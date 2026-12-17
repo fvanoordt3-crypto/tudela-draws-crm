@@ -53,8 +53,8 @@ export function Nav({ t, lang, name, role, manager }: { t: Dict; lang: Lang; nam
     <>
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-line bg-white md:flex">
         <Link href="/" className="flex items-center gap-2.5 px-5 py-5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 text-sm font-bold text-white">TD</span>
-          <span className="font-semibold tracking-tight">{t.appName}</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-black.png" alt={t.appName} className="h-10 w-auto" />
         </Link>
         <nav className="flex-1 space-y-0.5 px-3">
           {items.map((i) => (

@@ -201,7 +201,7 @@ export function Assistant({ canLog, myName }: { canLog: boolean; myName: string 
 
   const examples = lang === "it"
     ? ["¿Qué tengo hoy?", "Precio de la toalla Golden Panic", "Prepárame para Billabong", "¿Qué hice esta semana?", "Próximas ferias", "¿Qué negocios están parados?", "¿Qué es la microfibra felpa?", "¿Dónde está el mapa?"]
-    : ["What do I have today?", "What's the FOB of mortadella?", "Prep me for Eataly", "What did I do this week?", "Next trade shows", "Which deals are stuck?", "What's closing this month?", "Schedule a call with Brian tomorrow at 3", "Where is the map?"];
+    : ["What do I have today?", "Price of the Golden Panic towel", "Prep me for Billabong", "What did I do this week?", "Next trade shows", "Which deals are stuck?", "What's closing this month?", "Schedule a call with Brian tomorrow at 3", "Where is the map?"];
 
   return (
     <>

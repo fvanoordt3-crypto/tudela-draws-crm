@@ -99,7 +99,7 @@ export function LoginForms({ t, lang, googleEnabled, signupEnabled, faceId = fal
         ? lang === "it"
           ? "No se pudo llegar al servidor de acceso. Revisa la conexión, desactiva bloqueadores de anuncios/VPN o prueba una ventana privada, luego intenta de nuevo."
           : "Can't reach the sign-in server. Check your connection, turn off any ad blocker or VPN, or try an InPrivate window, then try again."
-        : error.message === "Invalid login credentials" && lang === "it" ? "Email o password non corretti" : error.message;
+        : lang === "it" ? (error.message === "Invalid login credentials" ? "Correo o contraseña incorrectos." : error.message === "Email not confirmed" ? "Tu correo aún no está confirmado. Revisa tu bandeja o pide ayuda al administrador." : error.message) : error.message;
       setInState({ error: msg });
       setInPending(false);
       return;

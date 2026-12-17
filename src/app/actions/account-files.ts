@@ -9,7 +9,7 @@ import { heldBody, inviteMarker } from "@/lib/invite-log";
 import { appendRecording, joinNotes } from "@/lib/meeting-summary";
 import { FILE_KINDS, MAX_ACCOUNT_FILE_BYTES, MAX_MEETING_NOTES, needsSetup, type AccountFile } from "@/lib/account-files";
 
-const SETUP = "This needs a one-time database update by the admin (crm-import/19-account-files.sql). / Serve un aggiornamento del database una tantum (passo 19).";
+const SETUP = "This needs a one-time database update by the admin (crm-import/19-account-files.sql). / Requiere una actualización única de la base de datos (paso 19).";
 const name1 = (v: unknown) => (Array.isArray(v) ? v[0] : v) as { full_name?: string } | null;
 
 const FILE_COLS = "id, name, kind, path, size_bytes, mime, activity_id, uploaded_by, created_at, profiles!account_files_uploaded_by_fkey(full_name)";
@@ -32,7 +32,7 @@ export async function loadActivityExtras(activityId: string): Promise<ActivityEx
     const { data: b } = await supabase.from("activities").select("id, company_id, contact_id").eq("id", activityId).maybeSingle();
     return { companyId: (b?.company_id as string) ?? null, notes: "", files: [], setup: true };
   }
-  if (!a) return { error: "Activity not found. / Attività non trovata." };
+  if (!a) return { error: "Activity not found. / Actividad no encontrada." };
   let companyId = (a.company_id as string | null) ?? null;
   if (!companyId && a.contact_id) {
     const { data: c } = await supabase.from("contacts").select("company_id").eq("id", a.contact_id).maybeSingle();
@@ -49,7 +49,7 @@ export async function saveMeetingNotes(activityId: string, text: string): Promis
   const notes = text.replace(/\r\n/g, "\n").trim().slice(0, MAX_MEETING_NOTES) || null;
   const { data, error } = await supabase.from("activities").update({ meeting_notes: notes }).eq("id", activityId).select("id, contact_id, company_id");
   if (error) return { error: needsSetup(error.message) ? SETUP : error.message };
-  if (!data?.length) return { error: "Not saved. / Non salvato." };
+  if (!data?.length) return { error: "Not saved. / No se guardó." };
   if (data[0].company_id) revalidatePath(`/companies/${data[0].company_id}`);
   if (data[0].contact_id) revalidatePath(`/contacts/${data[0].contact_id}`);
   return { ok: true };
@@ -61,7 +61,7 @@ export async function addAccountFile(input: { companyId: string; activityId?: st
   if (!canWrite(me)) return { error: "not allowed" };
   // The browser chose the path; make sure it is in this person's folder for this account.
   if (!input.path.startsWith(`accounts/${input.companyId}/${me.id}/`) || input.path.includes("..")) return { error: "Bad file path." };
-  if (!(input.size >= 0 && input.size <= MAX_ACCOUNT_FILE_BYTES)) return { error: "File over 10 MB. / File oltre 10 MB." };
+  if (!(input.size >= 0 && input.size <= MAX_ACCOUNT_FILE_BYTES)) return { error: "File over 10 MB. / Archivo de más de 10 MB." };
   const kind = FILE_KINDS.some((k) => k.value === input.kind) ? input.kind : "other";
   const supabase = await createClient();
   const { data, error } = await supabase.from("account_files").insert({
@@ -79,7 +79,7 @@ export async function setAccountFileKind(id: string, kind: string): Promise<{ ok
   const supabase = await createClient();
   const { data, error } = await supabase.from("account_files").update({ kind }).eq("id", id).select("company_id");
   if (error) return { error: error.message };
-  if (!data?.length) return { error: isManager(me) ? "Not found." : "Only the person who added it (or a manager) can change it. / Solo chi l'ha caricato (o un manager) può modificarlo." };
+  if (!data?.length) return { error: isManager(me) ? "Not found." : "Only the person who added it (or a manager) can change it. / Solo quien lo subió (o un manager) puede cambiarlo." };
   revalidatePath(`/companies/${data[0].company_id}`);
   return { ok: true };
 }
@@ -91,7 +91,7 @@ export async function removeAccountFile(id: string): Promise<{ ok?: true; error?
   const supabase = await createClient();
   const { data, error } = await supabase.from("account_files").update({ deleted_at: new Date().toISOString(), deleted_by: me.id }).eq("id", id).select("company_id");
   if (error) return { error: error.message };
-  if (!data?.length) return { error: "Only the person who added it (or a manager) can remove it. / Solo chi l'ha caricato (o un manager) può rimuoverlo." };
+  if (!data?.length) return { error: "Only the person who added it (or a manager) can remove it. / Solo quien lo subió (o un manager) puede quitarlo." };
   revalidatePath(`/companies/${data[0].company_id}`);
   return { ok: true };
 }
@@ -103,7 +103,7 @@ export async function openAccountFile(path: string): Promise<{ url?: string; err
   const supabase = await createClient();
   // Only files the person may see (the table's rules decide), not any path in the bucket.
   const { data: row } = await supabase.from("account_files").select("id, name").eq("path", path).is("deleted_at", null).maybeSingle();
-  if (!row) return { error: "File not found. / File non trovato." };
+  if (!row) return { error: "File not found. / Archivo no encontrado." };
   const { data, error } = await supabase.storage.from("sales-files").createSignedUrl(path, 600, { download: false });
   if (error || !data) return { error: error?.message ?? "Could not open the file." };
   return { url: data.signedUrl };
@@ -117,7 +117,7 @@ export async function addNoteFollowUp(activityId: string, title: string, day: st
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || (time && !/^\d{2}:\d{2}$/.test(time))) return { error: "bad date" };
   const supabase = await createClient();
   const { data: a } = await supabase.from("activities").select("contact_id, company_id").eq("id", activityId).maybeSingle();
-  if (!a) return { error: "Activity not found. / Attività non trovata." };
+  if (!a) return { error: "Activity not found. / Actividad no encontrada." };
   const clean = title.replace(/\s+/g, " ").trim().slice(0, 200);
   if (!clean) return { error: "empty" };
   const { error } = await supabase.from("tasks").insert({ title: clean, due_at: whenToIso(day, time ?? "09:00", tz), kind: "follow_up", assignee_id: me.id, contact_id: a.contact_id ?? null, company_id: a.company_id ?? null });
@@ -179,13 +179,13 @@ export async function saveRecording(input: {
         type: input.kind, outcome: "reached", subject: marker, body: heldBody(cal.title, cal.location, null),
         contact_id: contactId, company_id: companyId, owner_id: me.id, occurred_at: new Date(cal.start).toISOString(),
       }).select("id").single();
-      if (error || !data) return { error: error?.message ?? "Not saved. / Non salvato." };
+      if (error || !data) return { error: error?.message ?? "Not saved. / No se guardó." };
       activityId = data.id as string;
     }
   }
   if (activityId) {
     const { data: a } = await supabase.from("activities").select("contact_id, company_id, meeting_notes").eq("id", activityId).maybeSingle();
-    if (!a) return { error: "Activity not found. / Attività non trovata." };
+    if (!a) return { error: "Activity not found. / Actividad no encontrada." };
     contactId = a.contact_id ?? null; companyId = a.company_id ?? null;
     // Notes already typed stay on top; the transcript goes under them.
     const notes = fit(appendRecording(a.meeting_notes as string | null, block, text)) || null;
@@ -198,7 +198,7 @@ export async function saveRecording(input: {
     const { data, error } = await supabase.from("activities").insert({
       type: input.kind, outcome: "reached", body: input.headline.slice(0, 300), contact_id: contactId, company_id: companyId, owner_id: me.id, occurred_at: at,
     }).select("id").single();
-    if (error || !data) return { error: error?.message ?? "Not saved. / Non salvato." };
+    if (error || !data) return { error: error?.message ?? "Not saved. / No se guardó." };
     activityId = data.id as string;
     const { error: ne } = await writeNotes(activityId, fit(joinNotes(block, text)) || null);
     if (ne) return { activityId, error: needsSetup(ne.message) ? SETUP : ne.message };
