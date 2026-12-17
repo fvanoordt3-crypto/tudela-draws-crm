@@ -40,16 +40,16 @@ export async function saveCompanyAddress(companyId: string, a: Addr): Promise<{ 
   const me = await requireProfile();
   if (!canWrite(me)) return { error: "not allowed" };
   const street = (a.street ?? "").trim(), city = (a.city ?? "").trim(), state = (a.state ?? "").trim().toUpperCase(), zip = (a.zip ?? "").trim();
-  if (!street || !city || !US_STATE.test(state) || (zip && !US_ZIP.test(zip))) return { error: "Incomplete address." };
+  if (!street || !city || !US_STATE.test(state) || (zip && !US_ZIP.test(zip))) return { error: "Dirección incompleta." };
   const supabase = await createClient();
   const { data: co } = await supabase.from("companies").select("custom").eq("id", companyId).maybeSingle();
-  if (!co) return { error: "Account not found." };
+  if (!co) return { error: "No se encontró la empresa." };
   const custom = { ...((co.custom ?? {}) as Record<string, unknown>) };
   if (zip) custom.zip = zip; else delete custom.zip;
   delete custom.geo; // the map pin belonged to the old address: found again from the new one
   const { data, error } = await supabase.from("companies").update({ address: street, city, province: state, custom }).eq("id", companyId).select("id");
   if (error) return { error: error.message };
-  if (!data?.length) return { error: "You can't change this account." };
+  if (!data?.length) return { error: "No puedes cambiar esta empresa." };
   revalidatePath(`/companies/${companyId}`);
   return { ok: true };
 }

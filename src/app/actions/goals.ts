@@ -15,7 +15,7 @@ const num = (v: FormDataEntryValue | null) => {
 /** Save the weekly goals table from the Team page. Field names: "<who>:<key>", who = "team" or a profile id. */
 export async function saveGoals(form: FormData): Promise<{ error?: string }> {
   const me = await requireProfile();
-  if (!isManager(me)) return { error: "Only managers set goals" };
+  if (!isManager(me)) return { error: "Solo un administrador pone metas." };
   const supabase = await createClient();
   const who = new Set<string>();
   for (const k of form.keys()) if (k.includes(":")) who.add(k.split(":")[0]);

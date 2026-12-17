@@ -200,7 +200,7 @@ export async function commitImport(input: CommitInput): Promise<{ batchId?: stri
             buying_role: draft.buying_role,
             city: draft.city,
             province: draft.province,
-            tags: Array.from(new Set([...draft.tags, ...(input.extraTags ?? []).map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 12), ...originTags, ...(needsCheck ? ["check-card"] : []), ...(input.audience === "consumer" ? ["e-commerce"] : [])])),
+            tags: Array.from(new Set([...draft.tags, ...(input.extraTags ?? []).map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 12), ...originTags, ...(needsCheck ? ["check-card"] : []), ])),
             lead_source: originSource ?? draft.lead_source ?? (input.audience === "consumer" ? "inbound" : "spreadsheet_import"),
             trade_show_id: originShow?.id ?? null,
             last_contacted_at: draft.last_contacted_at,

@@ -14,18 +14,18 @@ const UUID = /^[0-9a-f-]{36}$/i;
  */
 export async function setCompanyTier(id: string, tier: string | null) {
   const me = await requireProfile();
-  if (!canWrite(me)) return { error: "Read-only accounts can't change tiers." };
-  if (!UUID.test(id)) return { error: "Unknown account." };
+  if (!canWrite(me)) return { error: "Las cuentas de solo lectura no pueden cambiar la categoría." };
+  if (!UUID.test(id)) return { error: "Empresa desconocida." };
   const t = tier ? asTier(tier) : null;
-  if (tier && !t) return { error: "Tier must be A, B, C or D." };
+  if (tier && !t) return { error: "La categoría debe ser A, B, C o D." };
   const supabase = await createClient();
   const { data: row, error: readErr } = await supabase.from("companies").select("custom").eq("id", id).maybeSingle();
-  if (readErr || !row) return { error: readErr?.message ?? "Account not found." };
+  if (readErr || !row) return { error: readErr?.message ?? "No se encontró la empresa." };
   const custom = { ...((row.custom ?? {}) as Record<string, unknown>) };
   if (t) custom.tier_by_hand = true;
   else delete custom.tier_by_hand;
   const { error } = await supabase.from("companies").update({ tier: t, custom }).eq("id", id);
-  if (error) return { error: error.message.includes("row-level") ? "You can't change this account." : error.message };
+  if (error) return { error: error.message.includes("row-level") ? "No puedes cambiar esta empresa." : error.message };
   revalidatePath(`/companies/${id}`);
   revalidatePath("/companies");
   revalidatePath("/");

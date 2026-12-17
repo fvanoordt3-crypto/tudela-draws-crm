@@ -103,6 +103,7 @@ export function ContactEditForm({ contact: c, readOnly, canArchive }: { contact:
         <label className="block"><Label>{t.linkedin}</Label><Input name="linkedin_url" defaultValue={c.linkedin_url ?? ""} placeholder="https://www.linkedin.com/in/…" /></label>
         <label className="block"><Label hint={t.optional}>Instagram</Label><Input name="instagram" defaultValue={c.custom?.instagram ?? ""} placeholder="@handle" /></label>
         <label className="block"><Label hint={t.optional}>Facebook</Label><Input name="facebook" defaultValue={c.custom?.facebook ?? ""} placeholder="facebook.com/usuario" /></label>
+        <label className="block"><Label hint={L("for the birthday WhatsApp", "para el saludo de cumpleaños por WhatsApp")}>{L("Birthday", "Cumpleaños")}</Label><Input name="birthday" type="date" defaultValue={c.birthday ?? ""} /></label>
         <div className="grid grid-cols-2 gap-2">
           <label><Label>{t.channel}</Label><Select name="channel" defaultValue={c.channel ?? ""}><Options list={CHANNELS} /></Select></label>
           <label><Label>{t.status}</Label><Select name="status" defaultValue={c.status}><Options list={CONTACT_STATUSES} empty={false} /></Select></label>

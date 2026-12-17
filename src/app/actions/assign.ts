@@ -29,12 +29,12 @@ export type AssignTarget = { ids: string[] } | { contactFilter: ContactFilters }
 export async function assignRecords(kind: Kind, target: AssignTarget, repId: string | null) {
   const me = await requireProfile();
   const manager = isManager(me);
-  if (me.role !== "rep" && !manager) return { error: "Read-only accounts can't assign records." };
-  if (!manager && !("ids" in target)) return { error: "Tick the records you want to pass on (whole filtered lists: ask a manager)." };
+  if (me.role !== "rep" && !manager) return { error: "Las cuentas de solo lectura no pueden asignar registros." };
+  if (!manager && !("ids" in target)) return { error: "Marca los registros que quieres pasar." };
   if (!manager && "ids" in target && target.ids.length > REP_MAX) return { error: `Pass up to ${REP_MAX} at a time.` };
   const supabase = await createClient();
   const terr = await loadTeamTerritory();
-  if (repId && !terr.repIds.has(repId)) return { error: "Records can only be assigned to an active Account Executive (managers and admins oversee)." };
+  if (repId && !terr.repIds.has(repId)) return { error: "Solo se puede asignar a una persona activa del equipo." };
 
   let ids: string[] = [];
   if ("ids" in target) ids = target.ids.filter((x) => UUID.test(x)).slice(0, MAX);
@@ -47,7 +47,7 @@ export async function assignRecords(kind: Kind, target: AssignTarget, repId: str
     const { rows } = await loadCompanyList(supabase, me, target.companyFilter ?? {}, MAX);
     ids = rows.map((r) => r.id as string);
   }
-  if (!ids.length) return { error: "Nothing selected." };
+  if (!ids.length) return { error: "No hay nada seleccionado." };
 
   // The database does it in one step (only the assignment changes; see crm-import/15-reps-pass-contacts.sql).
   let n = 0;
@@ -67,7 +67,7 @@ export async function assignRecords(kind: Kind, target: AssignTarget, repId: str
   if (!viaDb) {
     // Before SQL 15, the database only lets a rep change records they may edit.
     if (!manager && !(await repMayPass(supabase, me, kind, ids, terr))) {
-      return { error: "This contact is a colleague's: passing it on needs a one-time database update (ask joe to run SQL 15)." };
+      return { error: "Este contacto es de otra persona del equipo." };
     }
     const table = kind === "contact" ? "contacts" : "companies";
     const changed = await setManual(supabase, table, "id", ids, repId, me.id);

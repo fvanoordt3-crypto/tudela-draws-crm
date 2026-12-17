@@ -152,7 +152,7 @@ export async function emailPeople(target: { ids: string[] } | { contactFilter: C
     ids = ((data ?? []) as { id: string }[]).map((r) => r.id);
   }
   const segment = cleanSegment({ ...DEFAULT_SEGMENT, audience: "both", owner: "all", include: ids, pickOnly: true });
-  if (!segment.include.length) return { error: "Nobody selected." };
+  if (!segment.include.length) return { error: "No elegiste a nadie." };
   const { data, error } = await supabase.from("campaigns").insert({ name: `Email to ${segment.include.length} contacts`, subject: "", body: "", segment }).select("id").single();
   if (error) return { error: error.message };
   return { id: data.id as string };
@@ -200,7 +200,7 @@ function compose(me: Profile, route: SendRoute, subject: string, body: string, c
 }
 
 const NOT_READY = "Connect your Gmail or Outlook first (My account → Email and calendar). Then emails go out from your own address, for free.";
-const NO_SEND_RIGHT = "Your mailbox is connected for the calendar only. Reconnect it in My account and allow “Send email”.";
+const NO_SEND_RIGHT = "Tu correo está conectado solo para el calendario. Vuelve a conectarlo en Configuración y permite “Enviar correo”.";
 const NO_ADDRESS = "The company postal address is missing (MAIL_ADDRESS in the server settings). US law requires it at the bottom of every campaign email, so the owner needs to add it once.";
 
 /** Sends one test copy to the rep's own inbox, filled in with a sample person. */
@@ -211,7 +211,7 @@ export async function sendTest(id: string) {
   const { route, needsSendPermission, brokenReason } = await sendRoute(supabase, me.email);
   if (!route) return { error: brokenReason ?? (needsSendPermission ? NO_SEND_RIGHT : NOT_READY) };
   const { data: c } = await supabase.from("campaigns").select("subject, body, segment").eq("id", id).single();
-  if (!c) return { error: "Campaign not found." };
+  if (!c) return { error: "No se encontró la campaña." };
   const base = await origin();
   const { files, error: fileError } = await linkAttachments(supabase, cleanSegment(c.segment).attachments, base);
   if (fileError) return { error: fileError };
@@ -230,13 +230,13 @@ export async function startCampaign(id: string) {
   if (!route) return { error: brokenReason ?? (needsSendPermission ? NO_SEND_RIGHT : NOT_READY) };
   if (!mailConfig().address) return { error: NO_ADDRESS };
   const { data: c } = await supabase.from("campaigns").select("*").eq("id", id).single();
-  if (!c || c.status !== "draft") return { error: "This campaign was already started." };
+  if (!c || c.status !== "draft") return { error: "Esta campaña ya empezó." };
   const blocks = lintCampaign(c.subject, c.body).filter((l) => l.level === "block");
   if (blocks.length) return { error: blocks[0].en };
   const { error: fileError } = await linkAttachments(supabase, cleanSegment(c.segment).attachments, await origin());
   if (fileError) return { error: fileError };
   const { people } = await resolveSegment(supabase, me, c.segment);
-  if (!people.length) return { error: "Nobody matches these filters." };
+  if (!people.length) return { error: "Nadie cumple estos filtros." };
   const cold = people.filter(isCold).length;
   if (cold > COLD_BATCH) return { error: coldMessage(cold).en };
   const left = Math.max(0, route.cap - (await sentLast24h(supabase, me.id)));
@@ -259,7 +259,7 @@ export async function sendNextBatch(id: string) {
   if (!canWrite(me)) return { error: "not allowed" };
   const supabase = await createClient();
   const { data: c } = await supabase.from("campaigns").select("*").eq("id", id).single();
-  if (!c || c.status === "draft") return { error: "Campaign not started." };
+  if (!c || c.status === "draft") return { error: "La campaña no ha empezado." };
   const { route, needsSendPermission, brokenReason } = await sendRoute(supabase, me.email);
   if (!route) return { error: brokenReason ?? (needsSendPermission ? NO_SEND_RIGHT : NOT_READY) };
   const { data: queue } = await supabase.from("campaign_recipients").select("id, contact_id, email, token").eq("campaign_id", id).eq("status", "queued").limit(route.batch);
@@ -308,7 +308,7 @@ export async function sendNextBatch(id: string) {
 export async function saveTemplate(name: string, category: string, subject: string, body: string) {
   const me = await requireProfile();
   if (!canWrite(me)) return { error: "not allowed" };
-  if (!name.trim()) return { error: "Give the template a name." };
+  if (!name.trim()) return { error: "Ponle un nombre a la plantilla." };
   const supabase = await createClient();
   const { error } = await supabase.from("campaign_templates").insert({ name: name.trim(), category: category || "general", subject, body });
   return error ? { error: error.message } : { ok: true };

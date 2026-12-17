@@ -54,7 +54,7 @@ export interface KnownLead { name: string; city: string; owner: string; ago: num
 
 export async function previewMenuLeads(leads: MenuLead[]): Promise<{ known: number; knownList: KnownLead[]; owners: { name: string; n: number }[]; noState: number } | { error: string }> {
   const me = await requireProfile();
-  if (!isManager(me)) return { error: "Only managers can import restaurant leads." };
+  if (!isManager(me)) return { error: "Solo un administrador puede importar esta lista." };
   const supabase = await createClient();
   const [existing, { data: people }] = await Promise.all([
     loadCompanies(supabase),
@@ -96,7 +96,7 @@ export async function importMenuLeads(fileName: string, leads: MenuLead[], rawWe
   const me = await requireProfile();
   const w = rawWeights ? cleanWeights(rawWeights) : await getFocusWeights();
   const res: MenuImportResult = { created: 0, updated: 0, people: 0, byOwner: [], noState: 0, tiers: { a: 0, b: 0, c: 0 }, errors: [] };
-  if (!canWrite(me) || !isManager(me)) return { ...res, error: "Only managers can import restaurant leads." };
+  if (!canWrite(me) || !isManager(me)) return { ...res, error: "Solo un administrador puede importar esta lista." };
   const supabase = await createClient();
   const today = localDate();
   const [existing, { data: people }] = await Promise.all([
@@ -209,7 +209,7 @@ export async function saveRestaurantProfile(id: string, form: FormData): Promise
 export async function recalcFocus(raw: unknown): Promise<{ a: number; b: number; c: number; changed: number; error?: string }> {
   const me = await requireProfile();
   const out = { a: 0, b: 0, c: 0, changed: 0 };
-  if (!isManager(me)) return { ...out, error: "Only managers can change the focus list." };
+  if (!isManager(me)) return { ...out, error: "Solo un administrador puede cambiar la lista de foco." };
   const w = cleanWeights(raw);
   await saveWeights(w);
   const supabase = await createClient();

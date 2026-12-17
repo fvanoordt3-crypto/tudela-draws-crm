@@ -40,7 +40,7 @@ export function YearOverYear({ series: all, lang, currentId, title, people }: { 
   const years = [...new Set(all.flatMap((g) => g.lines.map((x) => x.year)).filter((y): y is number => !!y))].sort((a, b) => b - a);
   const going = new Set(all.flatMap((g) => g.lines.flatMap((x) => x.attendees ?? [])));
   const reps = (people ?? []).filter((p) => going.has(p.id));
-  const kinds: [string, string][] = [["national", L("National", "Nacional")], ["regional", L("Regional", "Regional")], ["distributor", L("Distributor show", "Feria de distribuidor")]];
+  const kinds: [string, string][] = [["national", L("National", "Nacional")], ["regional", L("Regional", "Regional")], ["distributor", L("Distributor show", "Feria B2B / mayoristas")]];
   const name = (id: string) => people?.find((p) => p.id === id)?.full_name ?? "";
   const put = (k: keyof ShowFilter, v: string) => setF((o) => ({ ...o, [k]: v }));
 

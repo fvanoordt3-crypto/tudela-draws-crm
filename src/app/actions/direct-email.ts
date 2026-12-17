@@ -21,17 +21,17 @@ const appUrl = () => process.env.APP_URL?.replace(/\/$/, "") || "https://tudela-
 export async function sendDirectEmail(contactId: string, subject: string, body: string, attachments: unknown = [], opts: { signature?: boolean } = {}): Promise<{ ok?: true; from?: string; error?: string; logError?: string }> {
   const me = await requireProfile();
   if (!canWrite(me)) return { error: "not allowed" };
-  if (!subject.trim()) return { error: "Add a subject." };
-  if (!body.trim()) return { error: "Write a message first." };
+  if (!subject.trim()) return { error: "Agrega un asunto." };
+  if (!body.trim()) return { error: "Primero escribe un mensaje." };
   const supabase = await createClient();
   const { data: c } = await supabase.from("contacts").select("id, email, email_status, company_id").eq("id", contactId).is("deleted_at", null).maybeSingle();
   const to = (c?.email ?? "").trim();
-  if (!c || !to) return { error: "This contact has no email address." };
-  if (c.email_status === "bounced") return { error: "Emails to this address bounced before. Check the address first." };
+  if (!c || !to) return { error: "Este contacto no tiene correo." };
+  if (c.email_status === "bounced") return { error: "Los correos a esta dirección rebotaron antes. Revisa la dirección." };
   const a = await getAccessToken(supabase);
-  if (!a) return { error: "Connect your Gmail or Outlook first (My account)." };
+  if (!a) return { error: "Primero conecta tu Gmail u Outlook (Configuración)." };
   if (!isConnection(a)) return { error: a.error };
-  if (!a.canSend) return { error: "Your mailbox is connected for the calendar only. Reconnect it in My account and allow “Send email”." };
+  if (!a.canSend) return { error: "Tu correo está conectado solo para el calendario. Vuelve a conectarlo en Configuración y permite “Enviar correo”." };
   const from = a.email || me.email;
   const { files, error: fileError } = await linkAttachments(supabase, cleanAttachments(attachments), appUrl());
   if (fileError) return { error: fileError };
@@ -78,7 +78,7 @@ export async function logEmailOpened(contactId: string, subject?: string | null,
   if (!canWrite(me)) return { error: "not allowed" };
   const supabase = await createClient();
   const { data: c } = await supabase.from("contacts").select("id, company_id").eq("id", contactId).is("deleted_at", null).maybeSingle();
-  if (!c) return { error: "Contact not found." };
+  if (!c) return { error: "No se encontró el contacto." };
   const r = await logEmail(supabase, me.id, c as Who, subject ?? null, note ?? null);
   if ("error" in r) return { error: r.error };
   revalidateContact(c as Who);
@@ -99,7 +99,7 @@ export async function logTapOpened(contactId: string, kind: TapKind, subject?: s
   if (!canWrite(me)) return { error: "not allowed" };
   const supabase = await createClient();
   const { data: c } = await supabase.from("contacts").select("id, company_id, owner_id").eq("id", contactId).is("deleted_at", null).maybeSingle();
-  if (!c) return { error: "Contact not found." };
+  if (!c) return { error: "No se encontró el contacto." };
   const via = kind === "whatsapp" ? "WhatsApp" : kind === "text" ? "Text / iMessage" : null;
   const body = [via, note?.trim()].filter(Boolean).join(": ").slice(0, 4000) || null;
   const { data, error } = await supabase.from("activities").insert({
@@ -120,7 +120,7 @@ export async function logTapOpened(contactId: string, kind: TapKind, subject?: s
  */
 export async function logCall(contactId: string, outcome: string, note?: string | null): Promise<{ id?: string; error?: string }> {
   const tz = await getTz();
-  if (!isCallOutcome(outcome)) return { error: "Unknown outcome." };
+  if (!isCallOutcome(outcome)) return { error: "Resultado desconocido." };
   const r = await logTapOpened(contactId, "call", null, note, outcome);
   if (!r.id) return r;
   if (outcomeClearsFollowUp(outcome)) {
@@ -136,10 +136,10 @@ export async function setTapOutcome(id: string, outcome: string | null, note?: s
   const tz = await getTz();
   const me = await requireProfile();
   if (!canWrite(me)) return { error: "not allowed" };
-  if (outcome && !isCallOutcome(outcome)) return { error: "Unknown outcome." };
+  if (outcome && !isCallOutcome(outcome)) return { error: "Resultado desconocido." };
   const supabase = await createClient();
   const { data: a } = await supabase.from("activities").select("id, body, contact_id, company_id").eq("id", id).eq("owner_id", me.id).maybeSingle();
-  if (!a) return { error: "Activity not found." };
+  if (!a) return { error: "Actividad no encontrada." };
   const extra = note?.trim();
   const { error } = await supabase.from("activities").update({ outcome, ...(extra ? { body: [a.body, extra].filter(Boolean).join(": ").slice(0, 4000) } : {}) }).eq("id", id).eq("owner_id", me.id);
   if (error) return { error: error.message };
@@ -158,13 +158,13 @@ export async function setCallNextStep(activityId: string, day: string, title: st
   const tz = await getTz();
   const me = await requireProfile();
   if (!canWrite(me)) return { error: "not allowed" };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return { error: "Pick a date." };
-  if (day < localDate(new Date(), tz)) return { error: "Pick today or a later date." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return { error: "Elige una fecha." };
+  if (day < localDate(new Date(), tz)) return { error: "Elige hoy o una fecha posterior." };
   const supabase = await createClient();
   const { data: a } = await supabase.from("activities").select("id, contact_id, company_id").eq("id", activityId).eq("owner_id", me.id).maybeSingle();
-  if (!a?.contact_id) return { error: "Activity not found." };
+  if (!a?.contact_id) return { error: "Actividad no encontrada." };
   const { data: c } = await supabase.from("contacts").select("id, owner_id").eq("id", a.contact_id).maybeSingle();
-  if (!c) return { error: "Contact not found." };
+  if (!c) return { error: "No se encontró el contacto." };
   const step = title.trim().slice(0, 200) || "Follow up";
   const mine = !c.owner_id || c.owner_id === me.id || isManager(me);
   const { error } = mine
@@ -236,7 +236,7 @@ function cleanTo(raw: unknown): { list: { email: string; contactId?: string | nu
     const id = (r as { contactId?: unknown })?.contactId;
     list.push({ email, contactId: typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id) ? id : null });
   }
-  if (!list.length) return { list, error: "Add at least one email address." };
+  if (!list.length) return { list, error: "Agrega al menos un correo." };
   if (list.length > QUICK_MAX) return { list, error: `Up to ${QUICK_MAX} people at a time. For more, use the Email tab (campaign).` };
   return { list };
 }
@@ -253,13 +253,13 @@ export async function sendQuickEmail(to: unknown, subject: string, body: string,
   if (!canWrite(me)) return { error: "not allowed" };
   const { list, error: toError } = cleanTo(to);
   if (toError) return { error: toError };
-  if (!subject.trim()) return { error: "Add a subject." };
-  if (!body.trim()) return { error: "Write a message first." };
+  if (!subject.trim()) return { error: "Agrega un asunto." };
+  if (!body.trim()) return { error: "Primero escribe un mensaje." };
   const supabase = await createClient();
   const a = await getAccessToken(supabase);
-  if (!a) return { error: "Connect your Gmail or Outlook first (My account)." };
+  if (!a) return { error: "Primero conecta tu Gmail u Outlook (Configuración)." };
   if (!isConnection(a)) return { error: a.error };
-  if (!a.canSend) return { error: "Your mailbox is connected for the calendar only. Reconnect it in My account and allow “Send email”." };
+  if (!a.canSend) return { error: "Tu correo está conectado solo para el calendario. Vuelve a conectarlo en Configuración y permite “Enviar correo”." };
   const from = a.email || me.email;
   const { files, error: fileError } = await linkAttachments(supabase, cleanAttachments(attachments), appUrl());
   if (fileError) return { error: fileError };

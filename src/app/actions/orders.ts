@@ -142,9 +142,9 @@ export async function orderRules(): Promise<OrderRules> {
 /** Admin: the minimum order rules (Team page → Orders). */
 export async function setOrderRules(moq: number, bulkMin: number): Promise<{ ok?: true; error?: string }> {
   const me = await requireProfile();
-  if (me.role !== "admin") return { error: "Only an admin can change this." };
+  if (me.role !== "admin") return { error: "Solo un administrador puede cambiar esto." };
   const ok = (n: number) => Number.isInteger(n) && n >= 1 && n <= 10000;
-  if (!ok(moq) || !ok(bulkMin)) return { error: "Use whole numbers of cases, 1 or more." };
+  if (!ok(moq) || !ok(bulkMin)) return { error: "Usa números enteros, 1 o más." };
   const supabase = await createClient();
   const { error } = await supabase.from("app_settings").upsert({ key: "order_rules", value: JSON.stringify({ moq, bulkMin }), updated_by: me.id, updated_at: new Date().toISOString() });
   if (error) return { error: error.message };
@@ -169,9 +169,9 @@ export async function ordersEmail(): Promise<string> {
 /** Admin: where New order emails go (customer service). */
 export async function setOrdersEmail(email: string): Promise<{ ok?: true; error?: string }> {
   const me = await requireProfile();
-  if (me.role !== "admin") return { error: "Only an admin can change this." };
+  if (me.role !== "admin") return { error: "Solo un administrador puede cambiar esto." };
   const v = emailList(email);
-  if (v === null) return { error: "One of those doesn't look like an email address. Separate several with commas." };
+  if (v === null) return { error: "Uno de esos no parece un correo. Sepáralos con comas." };
   const supabase = await createClient();
   const { error } = await supabase.from("app_settings").upsert({ key: "orders_email", value: v || null, updated_by: me.id, updated_at: new Date().toISOString() });
   if (error) return { error: /app_settings/.test(error.message) ? "Run crm-import/20-orders.sql in Supabase first." : error.message };
@@ -242,7 +242,7 @@ export async function orderSheetPreview(draft: DraftOrder): Promise<{ ok: true; 
   const p = await prepare(supabase, draft);
   if (!p.ok) return { ok: false, problems: p.problems };
   const m = await mailInfo(supabase, draft.company_id, p.order.contact_id, { name: me.full_name ?? me.email ?? "", email: me.email ?? null }, null);
-  if (!m) return { ok: false, problems: [{ en: "Account not found.", it: "Cliente no encontrado." }] };
+  if (!m) return { ok: false, problems: [{ en: "No se encontró la empresa.", it: "Cliente no encontrado." }] };
   const bytes = await orderWorkbook(p.order, m.info);
   return { ok: true, base64: Buffer.from(bytes).toString("base64"), name: orderFileName(null, m.info.account) };
 }
@@ -277,7 +277,7 @@ export async function sendOrder(draft: DraftOrder, opts: { saveAddress?: boolean
   const today = localDate();
   const orderNo = orderNumber(today, id);
   const m = await mailInfo(supabase, o.company_id, o.contact_id, { name: me.full_name ?? me.email ?? "", email: from ?? null }, orderNo);
-  if (!m) return { ok: false, error: "Account not found." };
+  if (!m) return { ok: false, error: "No se encontró la empresa." };
   const mail = orderEmail(o, m.info);
 
   // Save first, so the order is never lost if the email fails.
@@ -396,7 +396,7 @@ export async function cancelOrder(id: string): Promise<{ ok?: true; error?: stri
   const supabase = await createClient();
   const { data, error } = await supabase.from("orders").update({ status: "cancelled", updated_at: new Date().toISOString() }).eq("id", id).select("company_id").maybeSingle();
   if (error) return { error: error.message };
-  if (!data) return { error: "Only the person who sent it, or a manager, can cancel it." };
+  if (!data) return { error: "Solo quien lo envió, o un administrador, puede cancelarlo." };
   revalidatePath(`/companies/${data.company_id}`);
   return { ok: true };
 }
@@ -408,7 +408,7 @@ export async function confirmOrder(id: string): Promise<{ ok?: true; error?: str
   const supabase = await createClient();
   const { data, error } = await supabase.from("orders").update({ status: "confirmed", updated_at: new Date().toISOString() }).eq("id", id).eq("status", "sent").select("company_id").maybeSingle();
   if (error) return { error: error.message };
-  if (!data) return { error: "Only the person who sent it, or a manager, can mark it." };
+  if (!data) return { error: "Solo quien lo envió, o un administrador, puede marcarlo." };
   revalidatePath(`/companies/${data.company_id}`);
   return { ok: true };
 }
@@ -421,9 +421,9 @@ const upperKey = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim
  */
 export async function importOrders(orders: ImportedOrder[], fileName: string): Promise<{ created?: number; lines?: number; unmatched?: string[]; error?: string }> {
   const me = await requireProfile();
-  if (!isManager(me)) return { error: "Only a manager or admin can load order history." };
+  if (!isManager(me)) return { error: "Solo un administrador puede cargar el historial de pedidos." };
   if (!orders.length) return { error: "No orders found in the file." };
-  if (orders.length > 5000) return { error: "That's over 5,000 orders. Split the file by year." };
+  if (orders.length > 5000) return { error: "Son más de 5,000 pedidos. Divide el archivo por año." };
   const supabase = await createClient();
   const source = `import:${fileName.slice(0, 80)}`;
   const [{ data: cos }, { data: prods }] = await Promise.all([
@@ -469,13 +469,13 @@ const HOLD_SQL = "Run crm-import/22-order-holds.sql in Supabase first.";
 /** Customer service (a manager or admin) puts a sent order on hold with its reasons; the rep gets an alert. */
 export async function holdOrder(id: string, hold: Pick<OrderHold, "reasons" | "note">): Promise<{ ok?: true; error?: string }> {
   const me = await requireProfile();
-  if (!isManager(me)) return { error: "Only customer service (a manager or admin) can put an order on hold." };
+  if (!isManager(me)) return { error: "Solo un administrador puede poner un pedido en espera." };
   const h = normalizeHold(hold, { source: "cs", by: me.full_name ?? me.email ?? null });
-  if (!h) return { error: "Pick at least one reason, or write what is missing." };
+  if (!h) return { error: "Elige al menos un motivo, o escribe qué falta." };
   const supabase = await createClient();
   const { data, error } = await supabase.from("orders").update({ status: "held", hold: h, updated_at: new Date().toISOString() }).eq("id", id).in("status", ["sent", "confirmed", "held"]).select("company_id").maybeSingle();
   if (error) return { error: /hold/.test(error.message) ? HOLD_SQL : error.message };
-  if (!data) return { error: "Only an order sent to customer service can be put on hold." };
+  if (!data) return { error: "Solo un pedido enviado se puede poner en espera." };
   revalidatePath(`/companies/${data.company_id}`); revalidatePath("/alerts");
   return { ok: true };
 }
@@ -483,11 +483,11 @@ export async function holdOrder(id: string, hold: Pick<OrderHold, "reasons" | "n
 /** The hold is solved: the order goes back to "sent" (customer service enters it). Managers only. */
 export async function releaseHold(id: string): Promise<{ ok?: true; error?: string }> {
   const me = await requireProfile();
-  if (!isManager(me)) return { error: "Only customer service (a manager or admin) can release a hold." };
+  if (!isManager(me)) return { error: "Solo un administrador puede liberar un pedido en espera." };
   const supabase = await createClient();
   const { data, error } = await supabase.from("orders").update({ status: "sent", updated_at: new Date().toISOString() }).eq("id", id).eq("status", "held").select("company_id").maybeSingle();
   if (error) return { error: error.message };
-  if (!data) return { error: "This order is not on hold." };
+  if (!data) return { error: "Este pedido no está en espera." };
   revalidatePath(`/companies/${data.company_id}`); revalidatePath("/alerts");
   return { ok: true };
 }
@@ -498,10 +498,10 @@ export async function markHoldReplied(id: string): Promise<{ ok?: true; error?: 
   if (!canWrite(me)) return { error: "not allowed" };
   const supabase = await createClient();
   const { data: o } = await supabase.from("orders").select("company_id, hold, status").eq("id", id).maybeSingle();
-  if (!o || o.status !== "held" || !o.hold) return { error: "This order is not on hold." };
+  if (!o || o.status !== "held" || !o.hold) return { error: "Este pedido no está en espera." };
   const { data, error } = await supabase.from("orders").update({ hold: { ...(o.hold as object), replied_at: new Date().toISOString(), replied_by: me.full_name ?? me.email }, updated_at: new Date().toISOString() }).eq("id", id).select("id").maybeSingle();
   if (error) return { error: error.message };
-  if (!data) return { error: "Only the person who sent it, or a manager, can mark it." };
+  if (!data) return { error: "Solo quien lo envió, o un administrador, puede marcarlo." };
   revalidatePath(`/companies/${o.company_id}`); revalidatePath("/alerts");
   return { ok: true };
 }
@@ -513,7 +513,7 @@ export async function markHoldReplied(id: string): Promise<{ ok?: true; error?: 
  */
 export async function loadDeskHolds(json: unknown): Promise<{ held?: number; unmatched?: string[]; skipped?: number; error?: string }> {
   const me = await requireProfile();
-  if (me.role !== "admin") return { error: "Only an admin can load the order desk file." };
+  if (me.role !== "admin") return { error: "Solo un administrador puede cargar este archivo." };
   const { holds, skipped } = parseDeskHolds(json);
   if (!holds.length) return { error: "No holds found in that file.", skipped };
   const supabase = await createClient();

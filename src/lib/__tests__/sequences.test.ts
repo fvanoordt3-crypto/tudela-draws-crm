@@ -28,7 +28,7 @@ describe("sequences", () => {
 
   it("threads follow-ups under the first subject", () => {
     const steps = cleanSteps(STARTER_STEPS.en);
-    expect(stepSubject(steps, 0)).toBe("Italian specialties for {company}");
-    expect(stepSubject(steps, 2)).toBe("Re: Italian specialties for {company}");
+    expect(stepSubject(steps, 0)).toBe("Original surf art for {company}");
+    expect(stepSubject(steps, 2)).toBe("Re: Original surf art for {company}");
   });
 });

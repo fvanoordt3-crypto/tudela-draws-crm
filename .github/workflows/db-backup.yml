@@ -1,0 +1,48 @@
+# Nightly copy of the Supabase database (schema + data), kept 30 days as a private, encrypted
+# download under Actions > "Database backup" > the run > Artifacts. Free on GitHub.
+#
+# One-time setup (repository Settings > Secrets and variables > Actions > New repository secret):
+#   SUPABASE_DB_URL     Supabase > Project Settings > Database > Connection string > "Session pooler" URI,
+#                       with the database password filled in.
+#   BACKUP_PASSPHRASE   any long password; needed to open the backup. Keep it in a password manager.
+#
+# Restore: gpg -d tudela-crm-<date>.sql.gpg > backup.sql, then run backup.sql in a new Supabase project's SQL editor
+# (or: psql "<new db url>" -f backup.sql).
+name: Database backup
+
+on:
+  schedule:
+    - cron: "0 8 * * *" # 03:00 Lima
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    if: ${{ github.repository == 'fvanoordt3-crypto/tudela-draws-crm' }}
+    container: postgres:17
+    steps:
+      - name: Check secrets
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$PASS" ]; then echo "Add SUPABASE_DB_URL and BACKUP_PASSPHRASE in repository secrets (see this file)."; exit 1; fi
+      - name: Dump and encrypt
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          apt-get update -qq && apt-get install -y -qq gnupg >/dev/null
+          f="tudela-crm-$(date -u +%Y-%m-%d).sql"
+          pg_dump "$DB" --schema=public --schema=auth --no-owner --no-privileges --quote-all-identifiers -f "$f"
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" -c "$f"
+          rm "$f"
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tudela-crm-backup
+          path: "*.sql.gpg"
+          retention-days: 30

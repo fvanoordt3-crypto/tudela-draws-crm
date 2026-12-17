@@ -53,9 +53,9 @@ export async function samplesCcSetting(): Promise<string> {
 }
 export async function setSamplesCc(list: string): Promise<{ ok?: true; error?: string }> {
   const me = await requireProfile();
-  if (me.role !== "admin") return { error: "Only an admin can change this." };
+  if (me.role !== "admin") return { error: "Solo un administrador puede cambiar esto." };
   const v = emailList(list);
-  if (v === null) return { error: "One of those doesn't look like an email address. Separate several with commas." };
+  if (v === null) return { error: "Uno de esos no parece un correo. Sepáralos con comas." };
   const supabase = await createClient();
   const { error } = await supabase.from("app_settings").upsert({ key: "samples_cc", value: v, updated_by: me.id, updated_at: new Date().toISOString() });
   if (error) return { error: error.message };
@@ -198,7 +198,7 @@ export async function sendSampleRequest(draft: SampleDraft, opts: { saveAddress?
   const v = validateSample(draft, localDate(new Date(), tz));
   if (!v.ok) return { ok: false, problems: v.problems };
   const s = v.sample;
-  if (!s.contact_id && !s.company_id) return { ok: false, error: "Open it from a contact, an account or a deal." };
+  if (!s.contact_id && !s.company_id) return { ok: false, error: "Ábrelo desde un contacto, una empresa o un negocio." };
   const supabase = await createClient();
   // The rep said Yes to "Save as this account's address?" (only for the account's own address, never a home).
   if (opts.saveAddress && s.company_id && s.ship && s.ship_kind === "account") await saveCompanyAddress(s.company_id, s.ship).catch(() => {});
@@ -223,15 +223,15 @@ export async function sendSampleRequest(draft: SampleDraft, opts: { saveAddress?
 export async function setSampleResult(activityId: string, result: string, feedback?: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const me = await requireProfile();
   if (!canWrite(me)) return { ok: false, error: "not allowed" };
-  if (!isSampleResult(result)) return { ok: false, error: "Unknown result." };
+  if (!isSampleResult(result)) return { ok: false, error: "Resultado desconocido." };
   const supabase = await createClient();
   const { data: a } = await supabase.from("activities").select("id, type, owner_id, contact_id, company_id").eq("id", activityId).maybeSingle();
-  if (!a || a.type !== "sample") return { ok: false, error: "Sample not found." };
+  if (!a || a.type !== "sample") return { ok: false, error: "No se encontró la muestra." };
   const patch: Record<string, unknown> = { outcome: result || null };
   if (typeof feedback === "string") patch.note = feedback.trim().slice(0, 4000) || null;
   const { data, error } = await supabase.from("activities").update(patch).eq("id", activityId).select("id");
   if (error) return { ok: false, error: error.message };
-  if (!data?.length) return { ok: false, error: "Not saved." };
+  if (!data?.length) return { ok: false, error: "No se guardó." };
   if (result && a.owner_id) {
     let q = supabase.from("tasks").select("id, title").eq("assignee_id", a.owner_id).eq("status", "open");
     q = a.contact_id ? q.eq("contact_id", a.contact_id) : q.is("contact_id", null).eq("company_id", a.company_id);

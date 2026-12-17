@@ -41,7 +41,7 @@ export async function calendarLinked(): Promise<boolean> {
 export async function linkCalendar(url: string): Promise<{ ok?: true; events?: number; error?: string }> {
   await requireProfile();
   const pasted = (url.match(/(?:https?|webcal):\/\/\S+/i)?.[0] ?? url).trim();
-  if (/calendar\.google\.com\/calendar\/(u\/\d+\/)?(r|embed|render)\b/i.test(pasted)) return { error: "That is a Google Calendar web page, not the secret address. In Settings, click your calendar, scroll to Integrate calendar and copy the Secret address in iCal format (it ends in .ics)." };
+  if (/calendar\.google\.com\/calendar\/(u\/\d+\/)?(r|embed|render)\b/i.test(pasted)) return { error: "Esa es una página de Google Calendar, no la dirección secreta. En Configuración de Google Calendar, abre tu calendario, baja a Integrar calendario y copia la Dirección secreta en formato iCal (termina en .ics)." };
   const clean = normalizeIcsUrl(pasted);
   if (!clean) return { error: REASON.bad_link };
   const res = await fetchCalendar(clean);
@@ -263,7 +263,7 @@ export type ScheduleResult =
  */
 export async function scheduleMeeting(input: ScheduleInput): Promise<ScheduleResult> {
   const me = await requireProfile();
-  if (me.role === "viewer") return { error: "Read-only accounts can't schedule." };
+  if (me.role === "viewer") return { error: "Las cuentas de solo lectura no pueden agendar." };
   const it = input.lang === "it";
   const start = Date.parse(input.startIso);
   if (!Number.isFinite(start)) return { error: it ? "Fecha u hora no válida." : "That date or time is not valid." };
@@ -272,7 +272,7 @@ export async function scheduleMeeting(input: ScheduleInput): Promise<ScheduleRes
   const kind = (["call", "meeting", "visit"] as const).includes(input.kind) ? input.kind : "meeting";
   const supabase = await createClient();
   const { data: c } = await supabase.from("contacts").select("id, full_name, email, phone, mobile, company_name, company_id, city, province, custom").eq("id", input.contactId).is("deleted_at", null).maybeSingle();
-  if (!c) return { error: it ? "Contacto no encontrado." : "Contact not found." };
+  if (!c) return { error: it ? "Contacto no encontrado." : "No se encontró el contacto." };
   const label = it ? { call: "Llamada", meeting: "Reunión", visit: "Visita" }[kind] : { call: "Call", meeting: "Meeting", visit: "Visit" }[kind];
   const title = `${label}: ${c.full_name}${c.company_name ? ` (${c.company_name})` : ""}`.slice(0, 200);
   const custom = (c.custom ?? {}) as { street?: string; zip?: string };
@@ -348,7 +348,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  */
 export async function createCalendarEvent(input: NewEventInput): Promise<NewEventResult> {
   const me = await requireProfile();
-  if (me.role === "viewer") return { error: "Read-only accounts can't schedule." };
+  if (me.role === "viewer") return { error: "Las cuentas de solo lectura no pueden agendar." };
   const it = input.lang === "it";
   const title = input.title.trim().slice(0, 200);
   if (!title) return { error: it ? "Escribe un título." : "Give the event a title." };
@@ -487,7 +487,7 @@ export async function logInviteEmailed(contactIds: string[], title: string, star
   const ids = Array.from(new Set(contactIds)).slice(0, 20);
   if (!ids.length) return { ids: [] };
   const { data: cs } = await supabase.from("contacts").select("id, company_id").in("id", ids).is("deleted_at", null);
-  if (!cs?.length) return { error: "Contact not found." };
+  if (!cs?.length) return { error: "No se encontró el contacto." };
   const { data, error } = await supabase.from("activities").insert(cs.map((c) => ({
     type: "email", outcome: "meeting_set", subject: title.slice(0, 300), body: inviteBody(title, startIso, lang),
     contact_id: c.id, company_id: c.company_id, owner_id: me.id,

@@ -24,7 +24,7 @@ export async function acceptInvite(_: JoinState, form: FormData): Promise<JoinSt
   const password = String(form.get("password") ?? "");
   const lang = form.get("lang") === "it" ? "it" : "en";
   const L = (en: string, it: string) => (lang === "it" ? it : en);
-  if (password.length < 10 || !/[a-z]/i.test(password) || !/\d/.test(password)) return { error: L("Use at least 10 characters, with letters and at least one number.", "Al menos 10 caracteres, con letras y al menos un número.") };
+  if (password.length < 10 || !/[a-z]/i.test(password) || !/\d/.test(password)) return { error: L("Usa al menos 10 caracteres, con letras y al menos un número.", "Al menos 10 caracteres, con letras y al menos un número.") };
   const who = await inviteFor(userId, token);
   const db = adminClient();
   if (!who || !db) return { error: L("This link has expired or was already used. Ask your manager for a new one.", "Este enlace venció o ya se usó. Pide un nuevo enlace a tu encargado.") };

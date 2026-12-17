@@ -30,10 +30,10 @@ function refresh(contactId?: string | null, companyId?: string | null, brokerId?
 
 export async function saveDeal(id: string | null, form: FormData): Promise<{ error?: string; id?: string }> {
   const me = await requireProfile();
-  if (me.role === "viewer") return { error: "Read-only account" };
+  if (me.role === "viewer") return { error: "Cuenta de solo lectura." };
   const supabase = await createClient();
   const name = str(form.get("name"));
-  if (!name) return { error: "Give the deal a name, e.g. “Gulf Coast Gourmet: salami line”." };
+  if (!name) return { error: "Ponle un nombre al negocio, ej. “La Ola Surf Shop: reposición de toallas”." };
   const stage = oneOf(str(form.get("stage")), DEAL_STAGES, "new")!;
   const next = str(form.get("next_step"));
   const contactId = str(form.get("contact_id"));
@@ -107,8 +107,8 @@ export async function listBrokers(): Promise<BrokerHit[]> {
 /** Move a deal on the board. Won deals also mark the contact as a client. */
 export async function moveDeal(id: string, stage: string, lostReason?: string): Promise<{ error?: string }> {
   const me = await requireProfile();
-  if (me.role === "viewer") return { error: "Read-only account" };
-  if (!DEAL_STAGES.some((s) => s.value === stage)) return { error: "Unknown stage" };
+  if (me.role === "viewer") return { error: "Cuenta de solo lectura." };
+  if (!DEAL_STAGES.some((s) => s.value === stage)) return { error: "Etapa desconocida." };
   const supabase = await createClient();
   const patch: Record<string, unknown> = { stage };
   if (stage === "lost") patch.lost_reason = oneOf(lostReason ?? null, LOST_REASONS, "other");
@@ -211,7 +211,7 @@ export async function routeStops(ids: string[], kind: "contact" | "company" = "c
 /** One-tap forecast call from the board: commit, best_case, stretch or "" to clear. */
 export async function setForecast(id: string, call: string): Promise<{ error?: string }> {
   const me = await requireProfile();
-  if (me.role === "viewer") return { error: "Read-only account" };
+  if (me.role === "viewer") return { error: "Cuenta de solo lectura." };
   const forecast = oneOf(call || null, FORECAST_CALLS, null);
   const supabase = await createClient();
   const { data: d, error: readErr } = await supabase.from("deals").select("expected_close, contact_id, company_id").eq("id", id).single();
@@ -230,7 +230,7 @@ export async function setForecast(id: string, call: string): Promise<{ error?: s
 /** One tap on a deal card: Hot, Mild or Cold ("" clears it). */
 export async function setDealTemperature(id: string, value: string): Promise<{ error?: string }> {
   const me = await requireProfile();
-  if (me.role === "viewer") return { error: "Read-only account" };
+  if (me.role === "viewer") return { error: "Cuenta de solo lectura." };
   const temperature = oneOf(value || null, DEAL_TEMPERATURES, null);
   const supabase = await createClient();
   const { data, error } = await supabase.from("deals").update({ temperature }).eq("id", id).select("contact_id, company_id").single();

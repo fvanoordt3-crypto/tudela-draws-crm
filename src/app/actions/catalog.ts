@@ -48,14 +48,14 @@ export async function saveProduct(id: string | null, form: FormData): Promise<{ 
   const me = await requireProfile();
   if (!isAdmin(me)) return { error: ADMIN_ONLY };
   const p = fields(form);
-  if (!p.name) return { error: "Product name is required." };
+  if (!p.name) return { error: "Falta el nombre del producto." };
   const supabase = await createClient();
   // A price change needs a second, explicit yes.
   if (id && form.get("confirm_prices") !== "yes") {
     const { data: before } = await supabase.from("products").select(PRICE_FIELDS.join(", ")).eq("id", id).single();
     const old = (before ?? {}) as unknown as Record<string, unknown>;
     const changed = PRICE_FIELDS.some((f) => (old[f] == null ? null : Number(old[f])) !== (p[f] ?? null));
-    if (changed) return { confirmPrices: true, error: "Confirm the price change." };
+    if (changed) return { confirmPrices: true, error: "Confirma el cambio de precio." };
   }
   // Promotion (admin only, like every catalog change): a price per price list and the dates it runs.
   const promo: Record<string, number | string | null> = {};
@@ -63,13 +63,13 @@ export async function saveProduct(id: string | null, form: FormData): Promise<{ 
     for (const f of PROMO_FIELDS) promo[f] = parseMoney(form.get(f));
     const d = (k: string) => { const v = str(form.get(k)); return v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null; };
     promo.promo_start = d("promo_start"); promo.promo_end = d("promo_end");
-    if (promo.promo_start && promo.promo_end && promo.promo_end < promo.promo_start) return { error: "The promotion ends before it starts." };
-    if (PROMO_FIELDS.some((f) => promo[f] != null) && !promo.promo_end) return { error: "Give the promotion an end date." };
+    if (promo.promo_start && promo.promo_end && promo.promo_end < promo.promo_start) return { error: "La promoción termina antes de empezar." };
+    if (PROMO_FIELDS.some((f) => promo[f] != null) && !promo.promo_end) return { error: "Ponle fecha de fin a la promoción." };
   }
   const write = (row: Partial<ProductInput>) => (id ? supabase.from("products").update(row).eq("id", id) : supabase.from("products").insert(row));
   let { error } = await write({ ...p, ...promo } as Partial<ProductInput>);
   if (error && /promo_/.test(error.message ?? "")) {
-    if (Object.values(promo).some((v) => v != null)) return { error: "Promotions need crm-import/21-order-prices.sql run in Supabase first." };
+    if (Object.values(promo).some((v) => v != null)) return { error: "Las promociones necesitan una actualización de la base de datos." };
     ({ error } = await write(p));
   }
   if (noFormatColumn(error)) {
@@ -121,7 +121,7 @@ export async function importProducts(rows: ProductInput[]): Promise<{ created: n
 
 export async function registerFile(name: string, kind: string, path: string, size: number, mime: string): Promise<{ error?: string }> {
   const me = await requireProfile();
-  if (!isManager(me)) return { error: "Only managers can add files." };
+  if (!isManager(me)) return { error: "Solo un administrador puede agregar archivos." };
   const supabase = await createClient();
   const { error } = await supabase.from("sales_files").insert({ name, kind, path, size_bytes: size, mime });
   if (error) return { error: error.message };

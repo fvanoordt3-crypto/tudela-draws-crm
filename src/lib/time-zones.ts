@@ -3,16 +3,11 @@ import { safeZone, zonedMs } from "./dates";
 
 export const ZONES: { id: string; en: string; it: string }[] = [
   { id: "America/Lima", en: "Peru (Lima)", it: "Perú (Lima)" },
-  { id: "America/New_York", en: "Eastern (New York, Florida, Georgia)", it: "Este de EE. UU. (Nueva York, Florida)" },
-  { id: "America/Chicago", en: "Central (Chicago, Houston, Dallas)", it: "Centro de EE. UU. (Chicago, Houston)" },
-  { id: "America/Denver", en: "Mountain (Denver, Salt Lake City)", it: "Montaña (Denver)" },
-  { id: "America/Phoenix", en: "Arizona (no daylight saving)", it: "Arizona (sin horario de verano)" },
-  { id: "America/Los_Angeles", en: "Pacific (Los Angeles, Las Vegas, Seattle)", it: "Pacífico (Los Ángeles, Seattle)" },
-  { id: "America/Anchorage", en: "Alaska", it: "Alaska" },
-  { id: "Pacific/Honolulu", en: "Hawaii", it: "Hawái" },
+  { id: "America/Bogota", en: "Colombia / Ecuador (Bogotá, Quito)", it: "Colombia / Ecuador (Bogotá, Quito)" },
+  { id: "America/New_York", en: "Eastern (New York, Florida, Georgia)", it: "Nueva York / Miami" },
+  { id: "America/Los_Angeles", en: "Pacific (Los Angeles, Las Vegas, Seattle)", it: "Los Ángeles" },
   { id: "America/Mexico_City", en: "Mexico City (Central Mexico)", it: "Ciudad de México" },
-  { id: "America/Tijuana", en: "Tijuana (Baja California)", it: "Tijuana (Baja California)" },
-  { id: "Europe/Rome", en: "Italy (Rome)", it: "Italia (Roma)" },
+  { id: "Europe/Madrid", en: "Spain (Madrid)", it: "España (Madrid)" },
 ];
 
 /** "Central (Chicago, Houston, Dallas)" for a known zone, else the city part of the IANA name ("America/Bogota" -> "Bogota"). */

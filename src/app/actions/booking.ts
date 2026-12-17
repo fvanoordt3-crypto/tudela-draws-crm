@@ -32,12 +32,12 @@ async function myMeetingUrl(supabase: Awaited<ReturnType<typeof createClient>>):
 /** The signed-in rep's booking page, made with the defaults (9-5 Mon-Fri, their time zone) the first time. */
 async function ensureMine(): Promise<{ row: Row; error?: undefined } | { error: string; row?: undefined }> {
   const me = await requireProfile();
-  if (me.role === "viewer") return { error: "Read-only accounts have no booking link." };
+  if (me.role === "viewer") return { error: "Las cuentas de solo lectura no tienen enlace de reserva." };
   const supabase = await createClient();
   const check = await bookingServerCheck(me.id);
   const meetingUrl = await myMeetingUrl(supabase);
   const { data, error } = await supabase.from("booking_pages").select("*").eq("user_id", me.id).maybeSingle();
-  if (error) return { error: "Booking links are not switched on yet (the admin runs SQL 23 once)." };
+  if (error) return { error: "Los enlaces de reserva todavía no están activados." };
   if (data) {
     const row = data as Row;
     const fix: Partial<Row> = {};
@@ -58,7 +58,7 @@ async function ensureMine(): Promise<{ row: Row; error?: undefined } | { error: 
     const { data: again } = await supabase.from("booking_pages").select("*").eq("user_id", me.id).maybeSingle();
     if (again) return { row: again as Row };
   }
-  return { error: "Couldn't make a booking link name. Pick one in Settings." };
+  return { error: "No se pudo crear el nombre del enlace de reserva. Elige uno en Configuración." };
 }
 
 export async function myBookingLink(): Promise<{ url?: string; enabled?: boolean; error?: string }> {

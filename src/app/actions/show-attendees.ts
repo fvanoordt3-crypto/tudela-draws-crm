@@ -31,8 +31,8 @@ export interface ImportCounts { people: number; possible: number; company: numbe
 export async function importAttendees(showId: string, drafts: AttendeeDraft[]): Promise<ImportCounts> {
   const me = await requireProfile();
   const zero: ImportCounts = { people: 0, possible: 0, company: 0, fresh: 0, updated: 0 };
-  if (!canWrite(me)) return { ...zero, error: "Not allowed" };
-  if (drafts.length > 600) return { ...zero, error: "Chunk too large" };
+  if (!canWrite(me)) return { ...zero, error: "No permitido." };
+  if (drafts.length > 600) return { ...zero, error: "Archivo demasiado grande." };
   const supabase = await createClient();
   const { contacts, companies } = await loadCrm(supabase);
   const matches = matchAttendees(drafts, contacts, companies);
@@ -57,7 +57,7 @@ export async function importAttendees(showId: string, drafts: AttendeeDraft[]): 
 /** Start over with a new list for this show. */
 export async function clearAttendees(showId: string) {
   const me = await requireProfile();
-  if (!canWrite(me)) return { error: "Not allowed" };
+  if (!canWrite(me)) return { error: "No permitido." };
   const supabase = await createClient();
   const { error } = await supabase.from("show_attendees").delete().eq("show_id", showId);
   revalidatePath(`/shows/${showId}`);
@@ -69,7 +69,7 @@ export async function addAttendeeToCrm(attendeeId: string, showId: string): Prom
   await requireProfile();
   const supabase = await createClient();
   const { data: a } = await supabase.from("show_attendees").select("*").eq("id", attendeeId).maybeSingle();
-  if (!a) return { error: "Not found" };
+  if (!a) return { error: "No encontrado." };
   const r = await addOne(supabase, a, showId);
   revalidatePath(`/shows/${showId}`);
   return r;
@@ -82,7 +82,7 @@ export async function addAttendeeToCrm(attendeeId: string, showId: string): Prom
  */
 export async function addAllAttendees(showId: string, skip: string[] = []): Promise<{ added: number; failed: { id: string; why: string }[]; remaining: number; error?: string }> {
   const me = await requireProfile();
-  if (!canWrite(me)) return { added: 0, failed: [], remaining: 0, error: "Not allowed" };
+  if (!canWrite(me)) return { added: 0, failed: [], remaining: 0, error: "No permitido." };
   const supabase = await createClient();
   let q = supabase.from("show_attendees").select("*", { count: "exact" }).eq("show_id", showId).eq("match_kind", "new").is("contact_id", null).or("first_name.not.is.null,last_name.not.is.null").order("created_at");
   if (skip.length) q = q.not("id", "in", `(${skip.join(",")})`);
@@ -99,7 +99,7 @@ export async function addAllAttendees(showId: string, skip: string[] = []): Prom
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function addOne(supabase: Supa, a: any, showId: string): Promise<{ id?: string; error?: string }> {
-  if (!a.first_name && !a.last_name) return { error: "This entry has no person's name, only a company." };
+  if (!a.first_name && !a.last_name) return { error: "Esta fila no tiene nombre de persona, solo empresa." };
   const f = new FormData();
   f.set("first_name", a.first_name ?? ""); f.set("last_name", a.last_name ?? "");
   if (a.email) f.set("email", a.email);

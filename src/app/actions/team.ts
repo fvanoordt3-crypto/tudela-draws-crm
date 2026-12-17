@@ -55,7 +55,7 @@ export async function addSignup(entry: string) {
   const me = await requireProfile();
   if (!isManager(me)) return { error: "not allowed" };
   const e = entry.trim().toLowerCase().replace(/^@/, "");
-  if (!/^([^\s@]+@)?[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(e)) return { error: "Enter an email address or a domain like company.com" };
+  if (!/^([^\s@]+@)?[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(e)) return { error: "Escribe un correo o un dominio como empresa.com" };
   const supabase = await createClient();
   const { error } = await supabase.from("signup_allowlist").upsert({ entry: e }, { ignoreDuplicates: true });
   revalidatePath("/team");
@@ -109,8 +109,8 @@ export async function inviteMember(form: FormData): Promise<InviteResult> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const name = String(form.get("full_name") ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
   const role = ["rep", "manager", "admin", "viewer"].includes(String(form.get("role"))) ? String(form.get("role")) : "rep";
-  if (!/^[^\s@]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(email)) return { error: "Enter a valid email address." };
-  if (role !== "rep" && me.role !== "admin") return { error: "Only an admin can add managers or admins." };
+  if (!/^[^\s@]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(email)) return { error: "Escribe un correo válido." };
+  if (role !== "rep" && me.role !== "admin") return { error: "Solo un administrador puede agregar administradores." };
   const supabase = await createClient();
   await supabase.from("signup_allowlist").upsert({ entry: email, role });
   const origin = await siteOrigin();
@@ -124,7 +124,7 @@ export async function inviteMember(form: FormData): Promise<InviteResult> {
   let userId = existing?.id as string | undefined;
   if (userId) {
     const { data: u } = await db.auth.admin.getUserById(userId);
-    if (u.user?.last_sign_in_at) return { error: "This person already has an account. They can sign in, or use \"Forgot password\"." };
+    if (u.user?.last_sign_in_at) return { error: "Esta persona ya tiene cuenta. Puede iniciar sesión o usar \"Olvidé mi contraseña\"." };
   } else {
     const { data, error } = await db.auth.admin.createUser({ email, password: randomToken() + "A1", email_confirm: true, user_metadata: { full_name: name || email.split("@")[0] } });
     if (error || !data.user) return { error: error?.message ?? "Could not create the account." };
@@ -144,7 +144,7 @@ export async function resendInvite(userId: string): Promise<InviteResult> {
   if (!db) return { error: "not_set_up" };
   const { data: u } = await db.auth.admin.getUserById(userId);
   if (!u.user) return { error: "not found" };
-  if (u.user.last_sign_in_at) return { error: "They have already signed in." };
+  if (u.user.last_sign_in_at) return { error: "Ya inició sesión." };
   const link = await issueInvite(db, userId, await siteOrigin());
   return { ok: true, instant: true, link, name: String(u.user.user_metadata?.full_name ?? ""), email: u.user.email ?? "" };
 }

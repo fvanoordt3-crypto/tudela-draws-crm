@@ -82,7 +82,7 @@ export async function assignLead(contactId: string, ownerId: string, showId: str
 /** Copies every show of one year into the next (same week, same weekday), skipping any already there. Managers only. */
 export async function copyShowsToNextYear(year: number): Promise<{ added: number } | { error: string }> {
   const me = await requireProfile();
-  if (!isManager(me)) return { error: "Only managers can plan the year." };
+  if (!isManager(me)) return { error: "Solo un administrador puede planificar el año." };
   const supabase = await createClient();
   const { data: rows } = await supabase.from("trade_shows").select("*").is("deleted_at", null).gte("starts_on", `${year}-01-01`).lte("starts_on", `${year}-12-31`);
   const { data: next } = await supabase.from("trade_shows").select("*").is("deleted_at", null).gte("starts_on", `${year + 1}-01-01`).lte("starts_on", `${year + 1}-12-31`);
@@ -109,11 +109,11 @@ export async function copyShowsToNextYear(year: number): Promise<{ added: number
 /** Take a show off the plan (kept in the database, hidden everywhere; contacts met there keep their history). */
 export async function removeShow(id: string) {
   const me = await requireProfile();
-  if (!canWrite(me)) return { error: "Read-only" };
+  if (!canWrite(me)) return { error: "Solo lectura." };
   const supabase = await createClient();
   const { data, error } = await supabase.from("trade_shows").update({ deleted_at: new Date().toISOString() }).eq("id", id).select("id");
   if (error) return { error: error.message };
-  if (!data?.length) return { error: "Only the person who added the show, its attendees or a manager can remove it." };
+  if (!data?.length) return { error: "Solo quien agregó la feria, sus asistentes o un administrador pueden quitarla." };
   revalidatePath("/shows");
   revalidatePath("/");
   redirect("/shows");
@@ -179,13 +179,13 @@ export async function reviewShowLead(contactId: string, showId: string, decision
     note = "Show review: not interested";
   } else if (decision === "handed") {
     const terr = await loadTeamTerritory();
-    if (!opts.repId || !terr.repIds.has(opts.repId)) return { error: "Pick an active Account Executive." };
+    if (!opts.repId || !terr.repIds.has(opts.repId)) return { error: "Elige a una persona activa del equipo." };
     custom.assigned_to = opts.repId;
     if (!c.next_step_at) { const d = new Date(); d.setDate(d.getDate() + 7); patch.next_step_at = d.toISOString().slice(0, 10); }
     note = `Show review: handed to ${terr.names.get(opts.repId) ?? "a colleague"} to follow up`;
   }
   const { error } = await supabase.from("contacts").update({ ...patch, custom }).eq("id", contactId);
-  if (error) return { error: error.message.includes("row-level") ? "Only the person who added this lead, or a manager, can decide." : error.message };
+  if (error) return { error: error.message.includes("row-level") ? "Solo quien agregó este contacto, o un administrador, puede decidir." : error.message };
   if (note) await supabase.from("activities").insert({ type: "note", body: note, contact_id: contactId, company_id: c.company_id, owner_id: me.id });
   revalidatePath(`/shows/${showId}`);
   revalidatePath("/");

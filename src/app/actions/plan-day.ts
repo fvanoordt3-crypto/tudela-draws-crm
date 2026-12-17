@@ -63,7 +63,7 @@ export interface SavePlanInput {
  */
 export async function savePlan(input: SavePlanInput): Promise<{ created: number; pushed: number; calendarError?: string; error?: string }> {
   const me = await requireProfile();
-  if (!canWrite(me)) return { created: 0, pushed: 0, error: "Read-only account" };
+  if (!canWrite(me)) return { created: 0, pushed: 0, error: "Cuenta de solo lectura." };
   const it = input.lang === "it";
   const stops = input.stops.filter((s) => (s.companyId || s.contactId) && Number.isFinite(Date.parse(s.startIso))).slice(0, 12);
   if (!stops.length) return { created: 0, pushed: 0, error: it ? "Elige al menos una parada." : "Pick at least one stop." };
@@ -104,7 +104,7 @@ export async function savePlan(input: SavePlanInput): Promise<{ created: number;
  */
 export async function logVisit(input: { taskId?: string | null; companyId?: string | null; contactId?: string | null; place?: string | null; note?: string | null }): Promise<{ ok?: true; error?: string }> {
   const me = await requireProfile();
-  if (!canWrite(me)) return { error: "Read-only account" };
+  if (!canWrite(me)) return { error: "Cuenta de solo lectura." };
   const supabase = await createClient();
   let { companyId, contactId } = input;
   let place = input.place ?? null;
@@ -115,7 +115,7 @@ export async function logVisit(input: { taskId?: string | null; companyId?: stri
       place = place ?? placeFromTitle(t.title);
     }
   }
-  if (!companyId && !contactId) return { error: "Nothing to log the visit on." };
+  if (!companyId && !contactId) return { error: "No hay dónde registrar la visita." };
   if (!companyId && contactId) {
     const { data: c } = await supabase.from("contacts").select("company_id").eq("id", contactId).maybeSingle();
     companyId = c?.company_id ?? null;
