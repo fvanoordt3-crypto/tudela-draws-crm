@@ -53,8 +53,8 @@ export function ImportWizard({ meId, canEditOthers, owners = [], shows = [] }: {
   const [possible, setPossible] = useState<Record<number, PossibleChoice>>({});
   const [emailFix, setEmailFix] = useState<Record<number, string>>({});
   const [result, setResult] = useState<Awaited<ReturnType<typeof commitImport>> | null>(null);
-  // joe 14 Dec: sales CRM only, so every import is business contacts (e-commerce gets its own CRM).
-  const audience = "business" as const;
+  // Tudela is B2C first: imports are end customers unless the file is a list of companies.
+  const [audience, setAudience] = useState<"consumer" | "business">("consumer");
   const [extraTags, setExtraTags] = useState("");
   const [error, setError] = useState("");
   const [fixes, setFixes] = useState<Fix[]>([]);
@@ -305,6 +305,11 @@ export function ImportWizard({ meId, canEditOthers, owners = [], shows = [] }: {
           </table>
         </div>
         <div className="mt-4 space-y-2 rounded-xl border border-line bg-stone-50 p-3 text-sm">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-xs font-medium text-muted">{lang === "it" ? "Estas personas son:" : "These people are:"}</span>
+            <label className="inline-flex items-center gap-1.5"><input type="radio" name="audience" checked={audience === "consumer"} onChange={() => setAudience("consumer")} />{lang === "it" ? "Clientes finales (consumidores)" : "End customers"}</label>
+            <label className="inline-flex items-center gap-1.5"><input type="radio" name="audience" checked={audience === "business"} onChange={() => setAudience("business")} />{lang === "it" ? "Empresas (tiendas, hoteles, marcas)" : "Businesses"}</label>
+          </div>
           <input value={extraTags} onChange={(e) => setExtraTags(e.target.value)} placeholder={lang === "it" ? "Etiquetas para todos, ej. feria-2026, clientes-ig" : "Tags for everyone, e.g. show-2026, distributors"} className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm" />
         </div>
         <div className="mt-3">{originPicker}</div>

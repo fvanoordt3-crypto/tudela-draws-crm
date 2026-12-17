@@ -1,16 +1,15 @@
 import { createClient } from "@supabase/supabase-js";
-import { isConsumerLead, isSpam, parseInbound, shopifySignatureOk, sourceFromPath } from "@/lib/lead-capture";
+import { isSpam, parseInbound, shopifySignatureOk, sourceFromPath } from "@/lib/lead-capture";
 
 /**
  * Where the online store and the website send new sign-ups:
- *   POST /api/leads/ecommerce?key=...   (Shopify webhook; only buyers who give a company are kept,
- *                                       shoppers are skipped: e-commerce gets its own CRM, joe 14 Dec)
+ *   POST /api/leads/ecommerce?key=...   (store sign-ups and newsletter: saved as consumer contacts)
  *   POST /api/leads/website?key=...     (any contact / wholesale form: JSON or a plain HTML form)
  *   POST /api/leads/referral?key=...  and  /api/leads/inbound?key=...
  * The key is checked inside the database (capture_lead), so a wrong key saves nothing.
  * A plain HTML form can add a hidden "redirect" field to send the visitor to a thank-you page.
  */
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Tudela Draws-Key" };
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Tudela-Key" };
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...CORS } });
 
@@ -49,8 +48,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ source:
   if (isSpam(body)) return done({ ok: true });
 
   const lead = parseInbound(source, body, url);
-  // Sales CRM only: shoppers (no company) are not saved; the store/form still gets a polite OK.
-  if (isConsumerLead(lead)) return done({ ok: true, created: false, skipped: "consumer" });
+  // Tudela is B2C first: shoppers and consumers are kept (Maestri skipped them here).
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
   const { data, error } = await supabase.rpc("capture_lead", { p_key: key, p: lead });
   if (error) return json({ ok: false, error: "not saved" }, 500);

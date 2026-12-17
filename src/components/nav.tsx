@@ -36,8 +36,9 @@ export function Nav({ t, lang, name, role, manager }: { t: Dict; lang: Lang; nam
     { href: "/map", label: lang === "it" ? "Mapa y zonas" : "Map & territories", short: lang === "it" ? "Mapa" : "Map", icon: MapIcon, phone: true, also: ["/territories", "/near"] },
     ...(supervisor ? [{ href: "/insights", label: lang === "it" ? "Dashboard" : "Dashboard", icon: BarChart3, phone: false }] : []),
     // Client sales ranking (15 Dec): admin and managers only; reps see sales on each account page.
-    ...(manager ? [{ href: "/sales", label: lang === "it" ? "Ventas a clientes" : "Client sales", icon: Receipt, phone: false }] : []),
+    // Maestri's B2B ranking by invoices (/sales) is hidden: Tudela's sales live in /ventas.
     // Tudela: loyalty for past buyers (B2C), services pipeline (murals, collabs, licensing), brand collaborations, B2B deals.
+    { href: "/ventas", label: lang === "it" ? "Ventas" : "Sales", icon: Receipt, phone: false },
     { href: "/loyalty", label: lang === "it" ? "Fidelización" : "Loyalty", icon: Heart, phone: true },
     { href: "/services", label: lang === "it" ? "Servicios" : "Services", icon: Brush, phone: false },
     { href: "/collabs", label: lang === "it" ? "Colaboraciones" : "Collaborations", icon: Sparkles, phone: false },
