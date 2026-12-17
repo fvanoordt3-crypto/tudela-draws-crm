@@ -124,7 +124,7 @@ export function PriceListMaker({ lang, customer, onAttach, onClose }: { lang: "e
                   return (
                     <label key={c} className="text-[11px] text-muted">
                       <span className="block">{SHORT_PRICE_LABEL[c][lang]} /{unit}</span>
-                      <span className="flex items-center gap-0.5"><span>$</span><input inputMode="decimal" value={valueOf(p, c)} onChange={(e) => setValue(p.id, c, e.target.value)} placeholder={L("on request", "a pedido")} className={clsx("w-20 rounded border px-1.5 py-1 text-right text-sm text-ink", below ? "border-amber-500 bg-amber-50" : "border-line")} /></span>
+                      <span className="flex items-center gap-0.5"><span>S/</span><input inputMode="decimal" value={valueOf(p, c)} onChange={(e) => setValue(p.id, c, e.target.value)} placeholder={L("on request", "a pedido")} className={clsx("w-20 rounded border px-1.5 py-1 text-right text-sm text-ink", below ? "border-amber-500 bg-amber-50" : "border-line")} /></span>
                       {mine != null && cat != null && mine !== cat && <span className={clsx("block", below && "text-amber-800")}>{L("catalog", "catálogo")} {usd2(cat)}</span>}
                     </label>
                   );

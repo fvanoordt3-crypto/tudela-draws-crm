@@ -168,15 +168,15 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
               </p>
             )}
             {lines.length > 1 && (
-              <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label={L("Brand", "Línea")}>
+              <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label={L("Product type", "Tipo de producto")}>
                 {(["", ...lines] as const).map((b) => (
                   <button key={b || "all"} type="button" onClick={() => setLine(b)} className={clsx("shrink-0 rounded-full border px-3 py-1 text-xs", line === b ? "border-brand-600 bg-brand-600 text-white" : "border-line bg-white text-stone-700")}>
-                    {b ? L(BRAND_LABEL[b].en, BRAND_LABEL[b].it) : L("All brands", "Todas las líneas")}
+                    {b ? L(BRAND_LABEL[b].en, BRAND_LABEL[b].it) : L("All products", "Todos")}
                   </button>
                 ))}
               </div>
             )}
-            <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label={L("Format", "Tipo")}>
+            {mainFormats.length > 1 && <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label={L("Format", "Tipo")}>
               {mainFormats.map((key) => {
                 const on = key === "pre_sliced" ? PRE_SLICED.includes(fmt as ProductFormat) : fmt === key;
                 return (
@@ -185,7 +185,7 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
                   </button>
                 );
               })}
-            </div>
+            </div>}
             {PRE_SLICED.includes(fmt as ProductFormat) && (
               <div className="flex gap-1.5 overflow-x-auto pb-1 pl-3 text-xs" role="group" aria-label={L("Pre-sliced", "Variantes")}>
                 {(["pre_sliced", "small_tray", "large_tray", "food_service"] as const).map((f) => (
@@ -261,7 +261,7 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="font-medium leading-snug">{p.name}</p>
-                        <p className="truncate text-xs text-muted">{[p.sku, L(FORMAT_LABEL[formatOf(p)].en, FORMAT_LABEL[formatOf(p)].it), L(BRAND_LABEL[brandLineOf(p)].en, BRAND_LABEL[brandLineOf(p)].it), p.pack_size].filter(Boolean).join(" · ")}</p>
+                        <p className="truncate text-xs text-muted">{[p.sku, L(BRAND_LABEL[brandLineOf(p)].en, BRAND_LABEL[brandLineOf(p)].it), p.pack_size].filter(Boolean).join(" · ")}</p>
                         {(p.status === "new" || p.promo || sheets.has(p.id) || hasSpec(p)) && (
                           <p className="mt-0.5 flex flex-wrap gap-1 text-[11px]">
                             {p.status === "new" && <span className="rounded bg-sky-50 px-1.5 text-sky-800">{L("New", "Nuevo")}</span>}
@@ -299,15 +299,11 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
                           <Info label={L("Units / case", "Unidades / caja")} value={p.units_per_case != null ? String(p.units_per_case) : null} />
                           <Info label={L("Cases / pallet", "Cajas / pallet")} value={p.cases_per_pallet != null ? String(p.cases_per_pallet) : null} />
                           <Info label={L("Case weight", "Peso de la caja")} value={p.case_net_lb != null ? `${Number(p.case_net_lb)} lb` : null} />
-                          <Info label={L("Shelf life", "Vencimiento")} value={p.shelf_life} />
-                          <Info label="UPC" value={p.upc} />
-                          <Info label="GTIN-14" value={p.gtin ?? null} />
-                          <Info label={L("Brand", "Línea")} value={p.brand ?? null} />
-                          <Info label={L("Line", "Línea")} value={L(BRAND_LABEL[brandLineOf(p)].en, BRAND_LABEL[brandLineOf(p)].it)} />
-                          <Info label={L("Format", "Tipo")} value={L(FORMAT_LABEL[formatOf(p)].en, FORMAT_LABEL[formatOf(p)].it)} />
+                          <Info label={L("Design", "Diseño")} value={p.brand ?? null} />
+                          <Info label={L("Product type", "Tipo de producto")} value={L(BRAND_LABEL[brandLineOf(p)].en, BRAND_LABEL[brandLineOf(p)].it)} />
                           <Info label={L("Origin", "Origen")} value={p.origin ?? null} />
                           <Info label={L("Status", "Estado")} value={p.status ? L(STATUS[p.status].en, STATUS[p.status].it) : null} />
-                          {!p.unit_weight && <Info label={L("Pack size", "Tipo")} value={p.pack_size} />}
+                          {!p.unit_weight && <Info label={L("Variant", "Variante")} value={p.pack_size} />}
                         </dl>
                         {p.promo && <p className="text-xs font-medium text-emerald-800">{promoText(p)}</p>}
                         {p.description && <p className="text-stone-700">{p.description}</p>}
@@ -334,6 +330,7 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
               customer={customer?.name ?? ""}
               rep={rep}
               onClear={() => setPicked(new Set())}
+              onClose={() => { setPicking(false); setPicked(new Set()); }}
               onSelectShown={() => setPicked((s) => new Set([...s, ...list.map((p) => p.id)]))}
               specSheets={products.filter((p) => picked.has(p.id)).map((p) => sheets.get(p.id)?.[0]).filter((f): f is SalesFile => !!f)}
               specFromMaster={products.filter((p) => picked.has(p.id) && !sheets.has(p.id) && hasSpec(p))}
@@ -379,6 +376,7 @@ function ProductForm({ product: p, lang, onClose }: { product: Product | null; l
   const L = (en: string, it: string) => (lang === "it" ? it : en);
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
+  const [photo, setPhoto] = useState<File | null>(null);
   // Second step when a price changes: list old -> new and ask for an explicit yes.
   const [confirm, setConfirm] = useState<{ form: FormData; changes: { label: string; from: string; to: string }[] } | null>(null);
   const label: Record<(typeof PRICE_INPUTS)[number], string> = {
@@ -389,6 +387,14 @@ function ProductForm({ product: p, lang, onClose }: { product: Product | null; l
     retail_price: L("Suggested shelf price", "Precio de venta al público"),
   };
   const save = (f: FormData) => start(async () => {
+    if (photo && !f.get("image_path")) {
+      // The photo goes straight from the browser to storage; the product keeps its path.
+      const ext = (photo.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const path = `products/${Date.now()}-${(p?.sku || "foto").replace(/[^\w-]+/g, "-")}.${ext}`;
+      const { error } = await createClient().storage.from("sales-files").upload(path, photo, { contentType: photo.type || undefined });
+      if (error) { setErr(L(`Photo not uploaded: ${error.message}`, `No se subió la foto: ${error.message}`)); return; }
+      f.set("image_path", path);
+    }
     const r = await saveProduct(p?.id ?? null, f);
     if (r.confirmPrices) { setErr(L("Prices changed: confirm below.", "Precios cambiados: confirma abajo.")); return; }
     if (r.error) setErr(r.error);
@@ -431,14 +437,8 @@ function ProductForm({ product: p, lang, onClose }: { product: Product | null; l
       >
         <label className="col-span-2"><Label>{L("Product name", "Nombre del producto")}</Label><Input name="name" defaultValue={p?.name ?? ""} required autoFocus /></label>
         <label><Label>SKU</Label><Input name="sku" defaultValue={p?.sku ?? ""} /></label>
-        <label><Label>{L("Category", "Categoría")}</Label><Input name="category" defaultValue={p?.category ?? ""} placeholder="Salami" /></label>
-        <label><Label>{L("Brand", "Línea")}</Label><Input name="brand" defaultValue={p?.brand ?? ""} placeholder="Tudela Drawsn Heritage" /></label>
-        <label><Label>{L("Format", "Tipo")}</Label>
-          <Select name="format" defaultValue={p ? formatOf(p) : ""}>
-            {!p && <option value="">{L("From the name", "Desde el nombre")}</option>}
-            {FORMATS.map((f) => <option key={f} value={f}>{L(FORMAT_LABEL[f].en, FORMAT_LABEL[f].it)}</option>)}
-          </Select>
-        </label>
+        <label><Label>{L("Category", "Categoría")}</Label><Input name="category" defaultValue={p?.category ?? ""} placeholder="Toallas" /></label>
+        <label><Label hint={L("optional", "opcional")}>{L("Design", "Diseño")}</Label><Input name="brand" defaultValue={p?.brand ?? ""} placeholder="Golden Panic" /></label>
         <label><Label>{L("Distributor FOB $ (they pick up)", "Mayorista recojo S/")}</Label><Input name="price" inputMode="decimal" defaultValue={p?.price ?? ""} /></label>
         <label><Label>{L("Distributor delivered $", "Mayorista delivery S/")}</Label><Input name="dist_delivered" inputMode="decimal" defaultValue={p?.dist_delivered ?? ""} /></label>
         <label><Label>{L("Retail FOB $ (they pick up)", "Tienda recojo S/")}</Label><Input name="retail_fob" inputMode="decimal" defaultValue={p?.retail_fob ?? ""} /></label>
@@ -454,10 +454,9 @@ function ProductForm({ product: p, lang, onClose }: { product: Product | null; l
           <label><Label>{L("Starts", "Inicio")}</Label><DateInput name="promo_start" defaultValue={p?.promo_start ?? ""} lang={lang} /></label>
           <label><Label>{L("Ends", "Fin")}</Label><DateInput name="promo_end" defaultValue={p?.promo_end ?? ""} lang={lang} /></label>
         </fieldset>
-        <label><Label>{L("Pack size", "Tipo")}</Label><Input name="pack_size" defaultValue={p?.pack_size ?? ""} placeholder="12 x 6 oz" /></label>
-        <label><Label>{L("Priced per", "Precio por")}</Label><Input name="unit" defaultValue={p?.unit ?? ""} placeholder="case" /></label>
-        <label><Label>{L("Shelf life", "Vencimiento")}</Label><Input name="shelf_life" defaultValue={p?.shelf_life ?? ""} placeholder="120 days" /></label>
-        <label><Label>UPC</Label><Input name="upc" defaultValue={p?.upc ?? ""} inputMode="numeric" /></label>
+        <label><Label hint={L("optional", "opcional")}>{L("Variant", "Variante")}</Label><Input name="pack_size" defaultValue={p?.pack_size ?? ""} placeholder={L("Plush, 160 x 90 cm", "Felpa, 160 x 90 cm")} /></label>
+        <label><Label>{L("Priced per", "Precio por")}</Label><Input name="unit" defaultValue={p?.unit ?? ""} placeholder={L("unit", "unidad")} /></label>
+        <PhotoPicker lang={lang} current={p?.image_url ?? null} onPick={setPhoto} />
         <label className="col-span-2"><Label hint={L("optional", "opcional")}>{L("Description", "Descripción")}</Label><Textarea name="description" rows={2} defaultValue={p?.description ?? ""} /></label>
         <label className="col-span-2"><Label hint={L("optional", "opcional")}>{L("Notes for AEs", "Notas para vendedores")}</Label><Input name="notes" defaultValue={p?.notes ?? ""} /></label>
         {err && <p className="col-span-2 text-sm text-red-700">{err}</p>}
@@ -603,14 +602,43 @@ function PriceGrid({ p, L, highlight = null }: { p: Product; L: (en: string, it:
 }
 
 /** Bottom bar while choosing products: pick the one price the client gets, then download the PDF. */
-function PriceSheetBar({ lang, products, column, customer, rep, onClear, onSelectShown, specSheets = [], specFromMaster = [] }: { lang: Lang; products: Product[]; column: PriceColumn | null; customer: string; rep?: { name: string; email: string }; onClear: () => void; onSelectShown: () => void; /** newest spec sheet of each chosen product that has one */ specSheets?: SalesFile[]; /** chosen products with no file but item master facts: their sheet is made here */ specFromMaster?: Product[] }) {
+/** Product photo: shows the current one and lets an admin choose a new picture (JPG, PNG or WEBP, up to 5 MB). */
+function PhotoPicker({ lang, current, onPick }: { lang: Lang; current: string | null; onPick: (f: File | null) => void }) {
+  const L = (en: string, it: string) => (lang === "it" ? it : en);
+  const [preview, setPreview] = useState<string | null>(current);
+  const [msg, setMsg] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <div className="col-span-2 flex items-center gap-3 rounded-xl border border-line p-3">
+      {preview ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={preview} alt="" className="h-16 w-16 shrink-0 rounded-lg border border-line bg-white object-cover" />
+      ) : (
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-dashed border-line text-stone-400"><ImageIcon size={22} /></span>
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium">{L("Product photo", "Foto del producto")}</p>
+        <p className="text-xs text-muted">{msg || L("JPG, PNG or WEBP, up to 5 MB.", "JPG, PNG o WEBP, hasta 5 MB.")}</p>
+      </div>
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => {
+        const f = e.target.files?.[0] ?? null;
+        if (f && f.size > 5 * 1024 * 1024) { setMsg(L("That photo is over 5 MB.", "Esa foto pesa más de 5 MB.")); onPick(null); return; }
+        setMsg(""); onPick(f);
+        if (f) setPreview(URL.createObjectURL(f));
+      }} />
+      <Button type="button" variant="secondary" onClick={() => input.current?.click()}><Upload size={15} /> {preview ? L("Change", "Cambiar") : L("Add photo", "Subir foto")}</Button>
+    </div>
+  );
+}
+
+function PriceSheetBar({ lang, products, column, customer, rep, onClear, onClose, onSelectShown, specSheets = [], specFromMaster = [] }: { lang: Lang; products: Product[]; column: PriceColumn | null; customer: string; rep?: { name: string; email: string }; onClear: () => void; onClose: () => void; onSelectShown: () => void; /** newest spec sheet of each chosen product that has one */ specSheets?: SalesFile[]; /** chosen products with no file but item master facts: their sheet is made here */ specFromMaster?: Product[] }) {
   const L = (en: string, it: string) => (lang === "it" ? it : en);
   const [col, setCol] = useState<PriceColumn | "">(column ?? "");
   const router = useRouter();
   const [forName, setForName] = useState(customer);
   // The CRM contact picked in "For", if any: lets the PDF go straight into an email to them.
   const [person, setPerson] = useState<ClientHit | null>(null);
-  const [sheetLang, setSheetLang] = useState<Lang>("en");
+  const [sheetLang, setSheetLang] = useState<Lang>(lang);
   const [busy, setBusy] = useState<"" | "pdf" | "email" | "specs">("");
   const [err, setErr] = useState("");
   // Follow the price list filter / customer picker when they change.
@@ -681,7 +709,10 @@ function PriceSheetBar({ lang, products, column, customer, rep, onClear, onSelec
   const first = person?.name.split(/\s+/)[0] ?? "";
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 text-sm">
+      <button type="button" onClick={onClose} className="absolute right-3 top-2 flex items-center gap-1 rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-stone-700 shadow-sm hover:bg-stone-50" aria-label={L("Close the price list", "Cerrar la lista de precios")}>
+        <X size={14} /> {L("Close", "Cerrar")}
+      </button>
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 pr-24 text-sm">
         <span className="font-medium">{L(`${products.length} chosen`, `${products.length} elegidos`)}</span>
         <button type="button" onClick={onSelectShown} className="text-xs text-brand-700 underline">{L("Add all shown", "Agregar todos los visibles")}</button>
         {products.length > 0 && <button type="button" onClick={onClear} className="text-xs text-muted underline">{L("Clear", "Quitar")}</button>}

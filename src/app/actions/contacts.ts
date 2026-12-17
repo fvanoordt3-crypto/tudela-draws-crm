@@ -272,6 +272,14 @@ export async function updateContact(id: string, form: FormData) {
     if (/^[A-Za-z0-9._]{1,30}$/.test(ig)) rest.instagram = ig; else delete rest.instagram;
     patch.custom = rest;
   }
+  // Facebook profile or page: kept as the name after facebook.com/ (or a profile.php?id= link as is).
+  if (form.has("facebook")) {
+    const rest = { ...((patch.custom ?? before?.custom ?? {}) as Record<string, unknown>) };
+    const raw = String(form.get("facebook") ?? "").trim();
+    const fb = /profile\.php\?id=\d+/i.test(raw) ? raw : raw.replace(/^https?:\/\/(www\.|m\.)?(facebook|fb)\.com\//i, "").replace(/^@/, "").replace(/[/?].*$/, "");
+    if (/^[A-Za-z0-9.\-]{1,60}$/.test(fb) || /profile\.php\?id=\d+/i.test(fb)) rest.facebook = fb; else delete rest.facebook;
+    patch.custom = rest;
+  }
   const companyName = str(form.get("company"));
   const pickedCompany = str(form.get("company_id"));
   if (pickedCompany && pickedCompany !== (before?.company_id ?? null)) {

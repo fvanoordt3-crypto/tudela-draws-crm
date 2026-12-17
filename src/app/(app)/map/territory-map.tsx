@@ -21,6 +21,13 @@ type Lang = "en" | "it";
 type Filter = "all" | "client" | "lead" | "prospect";
 type Rep = { id: string; name: string; states: string[]; pending: boolean; color: string };
 
+/** Teal scale for departments by number of contacts (light = few, deep = most). */
+function densityColor(n: number, max: number): string {
+  const steps = ["#cdeeee", "#9adcdc", "#5fc2c4", "#2a9fa5", "#0b717a"];
+  const i = max <= 1 ? steps.length - 1 : Math.min(steps.length - 1, Math.floor((Math.log(n) / Math.log(max)) * (steps.length - 1)));
+  return steps[Math.max(0, i)];
+}
+
 /** Status colors: one per status, used for the dots and the legend. */
 const COLOR: Record<MapStatus, string> = { client: "#047857", lead: "#c2410c", prospect: "#2563eb", other: "#78716c" };
 // Areas = the US states plus Mexico (Michele, 16 Dec 2026): Mexico is drawn, colored and counted like a state.
@@ -110,6 +117,7 @@ export function TerritoryMap({ lang, contacts, companies, allContacts, allCompan
   const openStates = useMemo(() => AREAS.filter((p) => !cover.has(p.code)).map((p) => p.code), [cover]);
   /** Contacts and companies per state, for what is in view. */
   const counts = useMemo(() => countByState(contacts, companies), [contacts, companies]);
+  const maxContacts = useMemo(() => Math.max(1, ...[...counts.values()].map((c) => c.contacts)), [counts]);
 
   const fromTeam = team ? 0 : contacts.filter((c) => c.owner_id !== rep).length;
   const shown = useMemo(() => (filter === "all" ? contacts : contacts.filter((c) => statusGroup(c.status) === filter)), [contacts, filter]);
@@ -163,7 +171,12 @@ export function TerritoryMap({ lang, contacts, companies, allContacts, allCompan
         if (!st) return { opacity: 0, fillOpacity: 0 };
         const rs = cover.get(st.code) ?? [];
         const sel = picked === st.code ? { color: "#1c1917", weight: 3, opacity: 1 } : {};
-        if (!rs.length) return { color: "#a8a29e", weight: 1, dashArray: "4 3", opacity: 0.8, fillColor: "url(#open-hatch)", fillOpacity: 0.6, ...sel };
+        if (!rs.length) {
+          // No one assigned yet (Tudela is a two-person team): color the department by how many contacts it has.
+          const n = counts.get(st.code)?.contacts ?? 0;
+          if (n > 0) return { color: "#ffffff", weight: 1.2, opacity: 0.9, fillColor: densityColor(n, maxContacts), fillOpacity: 0.75, ...sel };
+          return { color: "#a8a29e", weight: 1, dashArray: "4 3", opacity: 0.8, fillColor: "url(#open-hatch)", fillOpacity: 0.6, ...sel };
+        }
         const fill = rs.length > 1 ? `url(#${patternId(rs.map((r) => r.id))})` : rs[0].color;
         const mineHere = !team && tStates.has(st.code);
         const fillOpacity = team ? STATE_FILL.team : mineHere ? STATE_FILL.picked : STATE_FILL.other;
@@ -180,7 +193,7 @@ export function TerritoryMap({ lang, contacts, companies, allContacts, allCompan
         l.on("click", () => setPicked(st.code));
       },
     }).addTo(m);
-  }, [data, tStates, cover, counts, picked, L, team]);
+  }, [data, tStates, cover, counts, maxContacts, picked, L, team]);
 
   // Bold state names over the colors: codes on the country view, full names once zoomed in.
   // With a rep picked, their states' names stay strong and the others fade like their colors.
@@ -219,8 +232,8 @@ export function TerritoryMap({ lang, contacts, companies, allContacts, allCompan
         }
       });
     }
-    if (team) pts.push([25, -124.5], [49, -67]);
-    if (!pts.length && allGrouped) allGrouped.places.filter((p) => p.lat > 24 && p.lat < 50).forEach((p) => pts.push([p.lat, p.lon]));
+    if (team) pts.push([-18.4, -81.4], [-0.1, -68.6]); // all of Peru
+    if (!pts.length && allGrouped) allGrouped.places.filter((p) => p.lat > -19 && p.lat < 0.5 && p.lon > -82 && p.lon < -68).forEach((p) => pts.push([p.lat, p.lon]));
     if (pts.length) m.fitBounds(Lf.latLngBounds(pts), { padding: [24, 24], maxZoom: 9 });
     setPicked(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- frame only when the rep or the map changes
@@ -393,7 +406,7 @@ export function TerritoryMap({ lang, contacts, companies, allContacts, allCompan
         <p className="text-sm text-muted">
           {repName}
           {!team && who && ` · ${who.states.length ? `${who.states.length} ${L("states", "departamentos")}: ${who.states.join(", ")}` : L("no states yet", "ningún departamento")}`}
-          {team && openStates.length > 0 && ` · ${L(`${openStates.length} states with no Account Executive yet`, `${openStates.length} departamentos sin vendedor`)}`}
+          {team && ` · ${L(`${withContacts} departments with contacts`, `${withContacts} departamentos con contactos`)}`}
         </p>
         {fromTeam > 0 && <p className="text-xs text-muted">{L(`Includes ${fromTeam} contacts colleagues added in this zone`, `Incluye ${fromTeam} contactos agregados por colegas en esta zona`)}</p>}
       </div>
@@ -431,7 +444,8 @@ export function TerritoryMap({ lang, contacts, companies, allContacts, allCompan
           )) : <span className="flex items-center gap-1.5">{L("Few", "Pocos")}<span className="h-2 w-16 rounded-full" style={{ background: "linear-gradient(90deg,#fde68a,#f59e0b,#dc2626,#7f1d1d)" }} />{L("Many", "Muchos")}</span>}
           {reps.filter((r) => r.states.length).map((r) => <span key={r.id} className={clsx("flex items-center gap-1", !team && r.id === rep && "font-semibold")}><span className="h-2.5 w-3.5 rounded-sm" style={{ background: r.color, opacity: team || r.id === rep ? 1 : 0.5 }} />{first(r.name)}</span>)}
           {shared.map(([id, rs]) => <span key={id} className="flex items-center gap-1"><svg width="12" height="10" className="rounded-sm"><rect width="12" height="10" fill={`url(#${id})`} /></svg>{rs.map((r) => first(r.name)).join(" + ")} ({L("shared", "compartido")})</span>)}
-          {openStates.length > 0 && <span className="flex items-center gap-1"><svg width="12" height="10"><rect width="12" height="10" fill="url(#open-hatch)" stroke="#a8a29e" strokeDasharray="2 1" /></svg>{L("No AE yet", "Sin vendedor")}</span>}
+          {withContacts > 0 && <span className="flex items-center gap-1.5">{L("Contacts", "Contactos")}<span className="h-2 w-14 rounded-full" style={{ background: "linear-gradient(90deg,#cdeeee,#5fc2c4,#0b717a)" }} /></span>}
+          {openStates.length > 0 && <span className="flex items-center gap-1"><svg width="12" height="10"><rect width="12" height="10" fill="url(#open-hatch)" stroke="#a8a29e" strokeDasharray="2 1" /></svg>{L("No contacts yet", "Sin contactos")}</span>}
         </div>
       </div>
 

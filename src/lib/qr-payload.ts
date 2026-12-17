@@ -175,7 +175,7 @@ export function countryCode(name: string): string {
     COUNTRY_NAMES = new Map();
     for (const lang of ["en", "it", "es", "fr", "de", "pt"]) {
       try {
-        const dn = new Intl.DisplayNames([lang], { type: "region" });
+        const dn = new Intl.DisplayNames([lang === "it" ? "es" : lang], { type: "region" });
         for (const c of COUNTRY_CODES) { const n = dn.of(c); if (n) COUNTRY_NAMES.set(fold(n), c); }
       } catch {}
     }

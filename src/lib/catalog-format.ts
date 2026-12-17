@@ -8,11 +8,12 @@
  */
 
 export type ProductFormat = "bulk" | "small_tray" | "large_tray" | "food_service" | "pre_sliced" | "chub" | "strips";
-export type BrandLine = "charcuterie_masters" | "fresh_slice" | "italian_heritage" | "other";
+/** Tudela Draws product families (kept under the original keys so older code still compiles). */
+export type BrandLine = "charcuterie_masters" | "fresh_slice" | "italian_heritage" | "mouse_pads" | "other";
 
 export const FORMATS: ProductFormat[] = ["bulk", "small_tray", "large_tray", "food_service", "pre_sliced", "chub", "strips"];
 export const PRE_SLICED: ProductFormat[] = ["small_tray", "large_tray", "food_service", "pre_sliced"];
-export const BRAND_LINES: BrandLine[] = ["charcuterie_masters", "fresh_slice", "italian_heritage", "other"];
+export const BRAND_LINES: BrandLine[] = ["charcuterie_masters", "fresh_slice", "italian_heritage", "mouse_pads", "other"];
 
 export const FORMAT_LABEL: Record<ProductFormat, { en: string; it: string }> = {
   bulk: { en: "Bulk", it: "Por mayor" },
@@ -28,6 +29,7 @@ export const BRAND_LABEL: Record<BrandLine, { en: string; it: string }> = {
   charcuterie_masters: { en: "Towels", it: "Toallas" },
   fresh_slice: { en: "Polos", it: "Polos" },
   italian_heritage: { en: "Caps", it: "Gorras" },
+  mouse_pads: { en: "Mouse pads", it: "Mouse pads" },
   other: { en: "Other products", it: "Otros productos" },
 };
 
@@ -51,13 +53,14 @@ export function formatOf(p: Named): ProductFormat {
   return "pre_sliced";
 }
 
-/** The brand line the team filters by. Imported Tudela Draws and partner brands sit under Charcuterie Masters. */
+/** The product family the team filters by: towels, polos, caps, mouse pads, other. Read from the category, then the name. */
 export function brandLineOf(p: Named): BrandLine {
-  const b = `${p.brand ?? ""} ${p.name ?? ""}`;
-  if (/fresh\s*slice/i.test(b)) return "fresh_slice";
-  if (/heritage/i.test(b)) return "italian_heritage";
-  if (/\bMIA\b|plant[-\s]*based|veggie/i.test(b)) return "other";
-  return "charcuterie_masters";
+  const b = `${p.category ?? ""} ${p.name ?? ""}`;
+  if (/toall|towel/i.test(b)) return "charcuterie_masters";
+  if (/\bpolos?\b|t-?shirt|camiset/i.test(b)) return "fresh_slice";
+  if (/gorra|\bcaps?\b|hat/i.test(b)) return "italian_heritage";
+  if (/mouse/i.test(b)) return "mouse_pads";
+  return "other";
 }
 
 const skuCollator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });

@@ -22,7 +22,7 @@ export const CALLING_CODES: Record<string, string> = {
 /** "ES" -> "Spain" / "Spagna". */
 export function countryName(code: string | null | undefined, lang: "it" | "en" = "en"): string {
   if (!code) return "";
-  try { return new Intl.DisplayNames([lang], { type: "region" }).of(code) ?? code; } catch { return code; }
+  try { return new Intl.DisplayNames([lang === "it" ? "es" : lang], { type: "region" }).of(code) ?? code; } catch { return code; }
 }
 
 /** A valid two-letter country code from a form value, or "US". */

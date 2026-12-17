@@ -40,7 +40,7 @@ export const STATES = PROVINCES;
 export const MEXICO = { code: "MX", name: "Mexico", region: "Mexico" } as const;
 
 /** Every area a territory can hold: the US states plus Mexico. */
-export const TERRITORY_AREAS: { code: string; name: string; region: string }[] = [...PROVINCES, MEXICO];
+export const TERRITORY_AREAS: { code: string; name: string; region: string }[] = [...PROVINCES];
 
 export const REGIONS = ["Lima", "North", "South", "Center & East"];
 

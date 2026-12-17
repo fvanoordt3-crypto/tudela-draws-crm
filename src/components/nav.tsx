@@ -4,7 +4,7 @@ import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { BarChart3, Package, Receipt, BookOpen, Handshake, Mail, Building2, CalendarCheck, LogOut, Map as MapIcon, Presentation, Upload, Users, UserCog, Settings } from "lucide-react";
+import { BarChart3, Package, Receipt, BookOpen, Handshake, Mail, Send, Building2, CalendarCheck, LogOut, Map as MapIcon, Presentation, Upload, Users, UserCog, Settings } from "lucide-react";
 import { setLanguage, signOut } from "@/app/actions/session";
 import type { Dict, Lang } from "@/lib/i18n";
 import { label, ROLES } from "@/lib/picklists";
@@ -42,7 +42,7 @@ export function Nav({ t, lang, name, role, manager }: { t: Dict; lang: Lang; nam
     { href: "/samples", label: lang === "it" ? "Muestras" : "Samples", icon: Package, phone: false },
     { href: "/catalog", label: lang === "it" ? "Catálogo" : "Catalog", icon: BookOpen, phone: true },
     { href: "/shows", label: lang === "it" ? "Ferias" : "Shows", icon: Presentation, phone: true },
-    ...(role === "viewer" ? [] : [{ href: "/campaigns", label: lang === "it" ? "Correo" : "Email", icon: Mail, phone: false }]),
+    ...(role === "viewer" ? [] : [{ href: "/campaigns", label: "Outreach", icon: Send, phone: false }]),
     ...(role === "viewer" ? [] : [{ href: "/import", label: t.import, icon: Upload, phone: false }]),
     // Team (users, roles, security, handing over a departing rep's records) is for the admin only.
     ...(role === "admin" ? [{ href: "/team", label: t.team, icon: UserCog, phone: false }] : []),

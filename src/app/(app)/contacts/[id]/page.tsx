@@ -177,6 +177,7 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
                 return site ? <a href={site.startsWith("http") ? site : `https://${site}`} target="_blank" rel="noopener noreferrer" className="flex min-w-0 items-center gap-1.5 break-all hover:text-brand-700"><Globe size={14} className="shrink-0 text-stone-400" />{site.replace(/^https?:\/\//, "")}</a> : null;
               })()}
               {c.custom?.instagram && <a href={`https://www.instagram.com/${String(c.custom.instagram).replace(/^@/, "")}/`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-brand-700"><ExternalLink size={14} className="text-stone-400" />Instagram @{String(c.custom.instagram).replace(/^@/, "")}</a>}
+              {c.custom?.facebook && <a href={/^https?:/i.test(String(c.custom.facebook)) ? String(c.custom.facebook) : `https://www.facebook.com/${String(c.custom.facebook)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-brand-700"><ExternalLink size={14} className="text-stone-400" />Facebook {String(c.custom.facebook)}</a>}
               {(c.custom?.street || c.custom?.zip) && <p className="text-xs text-muted">{[c.custom?.street, [c.city, c.province, c.custom?.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</p>}
               {c.custom?.country && <p className="text-xs text-muted">{[c.city, countryName(c.custom.country, lang === "it" ? "it" : "en")].filter(Boolean).join(", ")}</p>}
               {c.linkedin_url ? (

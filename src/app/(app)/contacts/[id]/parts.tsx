@@ -90,7 +90,7 @@ export function ContactEditForm({ contact: c, readOnly, canArchive }: { contact:
         </div>
         <div className="block"><Label>{t.company}</Label>
           {/* Same picker as + New: existing companies drop down while typing, so the person lands on the right account. */}
-          <CompanyPicker placeholder="Liuzzi Market" initial={c.company_id && c.company_name ? { id: c.company_id, name: c.company_name, city: null, province: null, channel: null, contacts: 0 } : null} initialText={c.company_name} onPick={() => setDirty(true)} />
+          <CompanyPicker placeholder="Olas Surf Shop" initial={c.company_id && c.company_name ? { id: c.company_id, name: c.company_name, city: null, province: null, channel: null, contacts: 0 } : null} initialText={c.company_name} onPick={() => setDirty(true)} />
           {!c.company_name && <p className="mt-1 text-xs text-muted">{L("Tip: put every person under their company, so the company page shows all its people and activity.", "Consejo: si es un cliente empresa, ponlo bajo su empresa, así la página de la empresa muestra todas las personas y actividades.")}</p>}
         </div>
         <label className="block"><Label>{t.jobTitle}</Label><Input name="job_title" defaultValue={c.job_title ?? ""} /></label>
@@ -102,6 +102,7 @@ export function ContactEditForm({ contact: c, readOnly, canArchive }: { contact:
         </div>
         <label className="block"><Label>{t.linkedin}</Label><Input name="linkedin_url" defaultValue={c.linkedin_url ?? ""} placeholder="https://www.linkedin.com/in/…" /></label>
         <label className="block"><Label hint={t.optional}>Instagram</Label><Input name="instagram" defaultValue={c.custom?.instagram ?? ""} placeholder="@handle" /></label>
+        <label className="block"><Label hint={t.optional}>Facebook</Label><Input name="facebook" defaultValue={c.custom?.facebook ?? ""} placeholder="facebook.com/usuario" /></label>
         <div className="grid grid-cols-2 gap-2">
           <label><Label>{t.channel}</Label><Select name="channel" defaultValue={c.channel ?? ""}><Options list={CHANNELS} /></Select></label>
           <label><Label>{t.status}</Label><Select name="status" defaultValue={c.status}><Options list={CONTACT_STATUSES} empty={false} /></Select></label>

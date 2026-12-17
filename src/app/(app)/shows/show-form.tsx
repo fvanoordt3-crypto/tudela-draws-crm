@@ -71,7 +71,7 @@ export function ShowForm({ people, show, seriesNames = [] }: { people: { id: str
           </span>
         </label>
       )}
-      <label className="col-span-2"><Label>{L("Show name", "Nombre de la feria")}</Label><Input name="name" required defaultValue={show?.name} placeholder="Winter Fancy Food Show" /></label>
+      <label className="col-span-2"><Label>{L("Show name", "Nombre de la feria")}</Label><Input name="name" required defaultValue={show?.name} placeholder="Pinta Lima" /></label>
       <label><Label>{L("Type", "Tipo")}</Label>
         <Select name="kind" defaultValue={show?.kind ?? "national"}>
           <option value="national">{L("National", "Nacional")}</option>
@@ -79,7 +79,7 @@ export function ShowForm({ people, show, seriesNames = [] }: { people: { id: str
           <option value="distributor">{L("Distributor show", "Feria de distribuidor")}</option>
         </Select>
       </label>
-      <label><Label>{L("City", "Ciudad")}</Label><AddressSearch mode="city" name="city" defaultValue={show?.city ?? ""} placeholder="San Francisco" lang={lang} onPick={(h, el) => { if (h.country === "PE") fillFormFields(el, { state: h.state }); }} /></label>
+      <label><Label>{L("City", "Ciudad")}</Label><AddressSearch mode="city" name="city" defaultValue={show?.city ?? ""} placeholder="Miraflores" lang={lang} onPick={(h, el) => { if (h.country === "PE") fillFormFields(el, { state: h.state }); }} /></label>
       <label><Label>{L("State", "Departamento")}</Label>
         <Select name="state" defaultValue={show?.state ?? ""}>
           <option value="">–</option>
@@ -89,7 +89,7 @@ export function ShowForm({ people, show, seriesNames = [] }: { people: { id: str
       <label><Label>{L("Starts", "Inicio")}</Label><DateInput name="starts_on" required value={starts} onChange={(v) => { setStarts(v); if (v && (!ends || ends < v)) setEnds(v); }} lang={lang} /></label>
       <label><Label>{L("Ends", "Fin")}</Label><DateInput name="ends_on" value={ends} onChange={setEnds} min={starts || undefined} lang={lang} /></label>
       {/* The booth is the real cost of a show (sales team, 10 Dec); travel and hotel are optional extras. */}
-      <label className="col-span-2"><Label>{L("Booth cost $ (the main cost of the show)", "Costo del stand S/ (el costo principal de la feria)")}</Label><Input name="booth_cost" inputMode="decimal" defaultValue={n(show?.booth_cost)} placeholder="15000" /></label>
+      <label className="col-span-2"><Label>{L("Booth cost $ (the main cost of the show)", "Costo del stand S/ (el costo principal de la feria)")}</Label><Input name="booth_cost" inputMode="decimal" defaultValue={n(show?.booth_cost)} placeholder="1500" /></label>
       <details className="col-span-2 sm:col-span-4" open={!!(Number(show?.travel_cost) || Number(show?.hotel_cost) || Number(show?.other_cost) || Number(show?.hotel_nights))}>
         <summary className="cursor-pointer text-sm text-muted">{L("Other costs (optional): travel, hotel, other", "Otros costos (opcionales): viaje, hotel, otros")}</summary>
         <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -109,12 +109,12 @@ export function ShowForm({ people, show, seriesNames = [] }: { people: { id: str
       </fieldset>
       {/* Every year of a show is its own entry; this links the years so they're compared 1st year, 2nd year... */}
       <label className="col-span-2 sm:col-span-4"><Label>{L("Same show as (other years)", "Misma feria que (otros años)")}</Label>
-        <Input name="series" list="show-series" defaultValue={show?.series ?? ""} maxLength={120} placeholder={L("Only if the name changed, e.g. Winter Fancy Food Show", "Solo si cambió el nombre, ej. Feria Surf Expo Lima")} />
+        <Input name="series" list="show-series" defaultValue={show?.series ?? ""} maxLength={120} placeholder={L("Only if the name changed, e.g. Lima Surf Fest", "Solo si cambió el nombre, ej. Lima Surf Fest")} />
         <datalist id="show-series">{seriesNames.map((n) => <option key={n} value={n} />)}</datalist>
         <span className="mt-1 block text-xs text-muted">{L("The year comes from the start date. Years of the same name are linked on their own.", "El año sale de la fecha de inicio. Los años con el mismo nombre se vinculan solos.")}</span>
       </label>
       <label className="col-span-2 sm:col-span-4"><Label>{L("Notes", "Notas")}</Label>
-        <textarea name="notes" rows={2} defaultValue={show?.notes ?? ""} className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm" placeholder={L("Booth #, samples to ship, who to meet", "N.º de stand, productos a llevar, a quién ver")} />
+        <textarea name="notes" rows={2} defaultValue={show?.notes ?? ""} className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm" placeholder={L("Booth #, products to bring, who to meet", "N.º de stand, productos a llevar, a quién ver")} />
       </label>
       <div className="col-span-2 flex items-center gap-3 sm:col-span-4">
         <Button disabled={pending}>{show ? L("Save changes", "Guardar cambios") : L("Add show", "Agregar feria")}</Button>

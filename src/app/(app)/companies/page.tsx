@@ -108,7 +108,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
         <input name="has" defaultValue={sp.has} placeholder={L("On menu: carbonara, burrata", "Ofrecen: polos, toallas")} className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm sm:w-48" />
         <input name="not" defaultValue={sp.not} placeholder={L("Not on menu: guanciale", "No ofrecen: gorras")} className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm sm:w-44" />
         <input name="minloc" defaultValue={sp.minloc} inputMode="numeric" placeholder={L("Min. locations", "Mín. locales")} className="w-28 rounded-xl border border-line bg-white px-3 py-2 text-sm" />
-        <input name="minprice" defaultValue={sp.minprice} inputMode="numeric" placeholder={L("Min. dish $", "Mín. ticket S/")} className="w-28 rounded-xl border border-line bg-white px-3 py-2 text-sm" />
+        <input name="minprice" defaultValue={sp.minprice} inputMode="numeric" placeholder={L("Min. ticket S/", "Mín. ticket S/")} className="w-28 rounded-xl border border-line bg-white px-3 py-2 text-sm" />
         <button className="rounded-xl border border-line bg-white px-3 py-2 text-sm">{t.filters}</button>
         {filtersOn && <span className="self-center"><ClearFilters lang={lang} href="/companies" /></span>}
       </form>

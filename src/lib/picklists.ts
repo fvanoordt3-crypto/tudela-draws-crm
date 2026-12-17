@@ -17,21 +17,21 @@ export interface PickOption {
 // Categories and statuses follow the words the US sales team already uses
 // in their spreadsheets (interviews, 2 Dec 2026).
 export const CHANNELS: PickOption[] = [
-  { value: "distributor", it: "Mayorista", en: "Distributor", synonyms: ["distribuzione", "distributori", "dist", "wholesaler", "wholesale", "grossista", "foodservice distributor"] },
-  { value: "broker", it: "Intermediario / Agente", en: "Broker", synonyms: ["agente", "agent", "rappresentante", "brokers"] },
-  { value: "retail_chain", it: "Cadena retail", en: "Retail / grocery chain", synonyms: ["retail", "grocery", "supermarket", "chain", "gdo", "supermercato", "club store", "grocery chain"] },
-  { value: "specialty_retail", it: "Tienda especializada", en: "Specialty store / deli", synonyms: ["specialty", "deli", "gourmet", "independent", "gastronomia", "salumeria", "cheese shop", "market"] },
-  { value: "food_service", it: "Restaurante / hotel", en: "Restaurant / food service", synonyms: ["restaurant", "food service", "foodservice", "horeca", "ristorante", "hotel", "pizzeria", "restaurant/food service"] },
-  { value: "caterer", it: "Catering", en: "Caterer", synonyms: ["catering", "caterers"] },
-  { value: "manufacturer", it: "Fabricante", en: "Manufacturer", synonyms: ["manufacturing", "co-packer", "copacker", "produttore", "private label"] },
-  { value: "importer", it: "Importador", en: "Importer", synonyms: ["importatore", "import", "importers"] },
-  { value: "other", it: "Otro", en: "Other", synonyms: ["altro", "varie", "misc", "overstock", "liquidator", "airline", "airlines"] },
   { value: "consumer", it: "Consumidor final", en: "Consumer", synonyms: ["cliente final", "d2c", "b2c", "persona"] },
   { value: "surf_shop", it: "Surf shop / tienda", en: "Surf shop / store", synonyms: ["surf shop", "tienda", "boutique"] },
   { value: "surf_school", it: "Escuela de surf", en: "Surf school", synonyms: ["escuela", "surf school"] },
   { value: "hotel", it: "Hotel / hostal", en: "Hotel / hostel", synonyms: ["hostal", "hostel", "resort"] },
   { value: "brand", it: "Marca (colaboración)", en: "Brand (collab)", synonyms: ["marca", "collab", "colaboracion"] },
   { value: "corporate", it: "Empresa (regalos corporativos)", en: "Company (corporate gifts)", synonyms: ["corporativo", "empresa", "regalos"] },
+  { value: "food_service", it: "Restaurante / café (murales)", en: "Restaurant / café (murals)", synonyms: ["restaurant", "food service", "foodservice", "horeca", "ristorante", "hotel", "pizzeria", "restaurant/food service"] },
+  { value: "specialty_retail", it: "Concept store / galería", en: "Concept store / gallery", synonyms: ["specialty", "deli", "gourmet", "independent", "gastronomia", "salumeria", "cheese shop", "market"] },
+  { value: "distributor", it: "Mayorista / distribuidor", en: "Wholesaler", synonyms: ["distribuzione", "distributori", "dist", "wholesaler", "wholesale", "grossista", "foodservice distributor"] },
+  { value: "other", it: "Otro", en: "Other", synonyms: ["altro", "varie", "misc", "overstock", "liquidator", "airline", "airlines"] },
+  { value: "broker", it: "Intermediario / Agente", en: "Broker", archived: true, synonyms: ["agente", "agent", "rappresentante", "brokers"] },
+  { value: "retail_chain", it: "Cadena retail", en: "Retail chain", archived: true, synonyms: ["retail", "grocery", "supermarket", "chain", "gdo", "supermercato", "club store", "grocery chain"] },
+  { value: "caterer", it: "Catering", en: "Caterer", archived: true, synonyms: ["catering", "caterers"] },
+  { value: "manufacturer", it: "Fabricante", en: "Manufacturer", archived: true, synonyms: ["manufacturing", "co-packer", "copacker", "produttore", "private label"] },
+  { value: "importer", it: "Importador", en: "Importer", archived: true, synonyms: ["importatore", "import", "importers"] },
 ];
 
 export const CONTACT_STATUSES: PickOption[] = [

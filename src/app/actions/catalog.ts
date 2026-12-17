@@ -39,6 +39,8 @@ function fields(form: FormData): ProductInput {
     notes: str(form.get("notes")),
     brand: str(form.get("brand")),
     format: FORMATS.includes(String(form.get("format")) as never) ? String(form.get("format")) : null,
+    // A new photo, uploaded by the browser to the sales-files bucket (products/...). Left out = keep the current one.
+    image_path: /^products\/[\w.-]+$/.test(String(form.get("image_path") ?? "")) ? String(form.get("image_path")) : undefined,
   };
 }
 

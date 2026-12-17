@@ -227,7 +227,7 @@ export function DealBoard({ deals, today, canEdit, meId, manager, openNew, prese
 function MoneyInput({ name, defaultValue }: { name: string; defaultValue: number | string | null }) {
   const fmt = moneyTyping;
   const [v, setV] = useState(defaultValue === null || defaultValue === "" ? "" : fmt(String(defaultValue)));
-  return <Input name={name} inputMode="decimal" value={v} onChange={(e) => setV(fmt(e.target.value))} placeholder="$" />;
+  return <Input name={name} inputMode="decimal" value={v} onChange={(e) => setV(fmt(e.target.value))} placeholder="S/" />;
 }
 
 function ContactPicker({ initial, companyId, companyName }: { initial: { id: string; name: string } | null; companyId: string | null; companyName: string | null }) {

@@ -5,6 +5,7 @@ import { canWrite, getT, requireProfile } from "@/lib/session";
 import { Badge, Card, Empty } from "@/components/ui";
 import { sendStatus } from "@/lib/send-route.server";
 import { NewCampaign } from "./new-campaign";
+import { DirectOutreach, type OutreachContact } from "./direct-outreach";
 import { templateChoices } from "@/lib/campaign-templates";
 
 export const dynamic = "force-dynamic";
@@ -14,11 +15,18 @@ export default async function CampaignsPage() {
   const { lang } = await getT();
   const L = (en: string, it: string) => (lang === "it" ? it : en);
   const supabase = await createClient();
-  const [{ data: camps }, { data: recips }, { data: mine }] = await Promise.all([
+  const [{ data: camps }, { data: recips }, { data: mine }, { data: people }] = await Promise.all([
     supabase.from("campaigns").select("id, name, subject, status, created_at, sent_at, owner_id, profiles(full_name)").order("created_at", { ascending: false }).limit(100),
     supabase.from("campaign_recipients").select("campaign_id, status").limit(100000),
     supabase.from("campaign_templates").select("id, name, category, subject, body").order("name"),
+    supabase.from("contacts").select("id, full_name, mobile, status, audience, custom").is("deleted_at", null).order("full_name").limit(5000),
   ]);
+  // Direct messages: everyone with a mobile (WhatsApp), an Instagram or a Facebook.
+  const outreach: OutreachContact[] = (people ?? []).map((c) => {
+    const custom = (c.custom ?? {}) as Record<string, unknown>;
+    const s = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+    return { id: c.id as string, name: (c.full_name as string) ?? "", mobile: s(c.mobile), instagram: s(custom.instagram), facebook: s(custom.facebook), status: (c.status as string) ?? null, audience: (c.audience as string) ?? null };
+  }).filter((c) => c.mobile || c.instagram || c.facebook);
   const info = await sendStatus(supabase, me.id, me.email);
   const count = new Map<string, { sent: number; failed: number; queued: number }>();
   for (const r of recips ?? []) {
@@ -31,9 +39,12 @@ export default async function CampaignsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{L("Email campaigns", "Campañas de correo")}</h1>
-        <p className="text-sm text-muted">{L("Send one email to many people. Each one gets their own name, and the unsubscribe link and your company footer are added for you.", "Envía un correo a muchas personas. Cada uno recibe su propio nombre; el enlace para darse de baja y el pie de página se agregan solos.")}</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Outreach</h1>
+        <p className="text-sm text-muted">{L("Reach your people where they are: WhatsApp, Instagram, Facebook and email.", "Llega a tu gente donde está: WhatsApp, Instagram, Facebook y correo.")}</p>
       </div>
+      <DirectOutreach contacts={outreach} lang={lang === "it" ? "it" : "en"} canWrite={canWrite(me)} />
+      <h2 className="pt-2 text-lg font-semibold tracking-tight">{L("Email campaigns", "Campañas de correo")}</h2>
+      <p className="-mt-3 text-sm text-muted">{L("Send one email to many people. Each one gets their own name, and the unsubscribe link and your company footer are added for you.", "Envía un correo a muchas personas. Cada uno recibe su propio nombre; el enlace para darse de baja y el pie de página se agregan solos.")}</p>
       {info.via && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />

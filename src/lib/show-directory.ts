@@ -1,9 +1,9 @@
-// US food trade shows worth knowing for an Italian charcuterie brand, so a rep
-// picks a show from the list instead of typing it. Dates come from public show
-// calendars (Purple Exhibits, Flavorist, Exoptions, ConventionGrid, IDDBA),
-// researched 2026-12-03. `check` marks dates found in one secondary source only:
-// confirm on the organizer's site before booking. Update this list once a year; until then
-// directoryFor() rolls each show into next year (month only, dates left for the rep to confirm).
+// Fairs, bazaars and trade shows in Peru that fit Tudela Draws (surf art on towels, apparel and
+// accessories, plus murals and brand collaborations), so the team picks one from the list instead of
+// typing it. Researched 2026-12-17 (Pinta Lima, Lima Design Week, EventsEye Lima, Brasa Producciones).
+// `check` = month known but exact dates not published yet: confirm on the organizer's site before booking.
+// `state` holds the department code (LI = Lima). Update this list once a year; until then
+// directoryFor() rolls each show into next year (month only, dates left for the team to confirm).
 
 export interface DirectoryShow {
   name: string;
@@ -25,27 +25,19 @@ export interface DirectoryShow {
 }
 
 export const SHOW_DIRECTORY: DirectoryShow[] = [
-  { name: "Winter FancyFaire (Winter Fancy Food Show)", starts_on: "2027-01-17", ends_on: "2027-01-19", city: "San Francisco", state: "CA", kind: "national", who: "Specialty food buyers, retailers, distributors, foodservice" },
-  { name: "NGA Show", starts_on: "2027-01-31", ends_on: "2027-02-02", city: "Las Vegas", state: "NV", kind: "national", who: "Independent grocers and grocery wholesalers", check: true },
-  { name: "Annual Meat Conference", starts_on: "2027-03-01", ends_on: "2027-03-03", city: "Grapevine", state: "TX", kind: "national", who: "Meat and deli retail leaders and merchandisers", check: true },
-  { name: "Natural Products Expo West", starts_on: "2027-03-02", ends_on: "2027-03-05", city: "Anaheim", state: "CA", kind: "national", who: "Natural and organic grocery buyers, distributors" },
-  { name: "New York Restaurant Show", starts_on: "2027-03-07", ends_on: "2027-03-09", city: "New York", state: "NY", kind: "regional", who: "Northeast restaurant operators, independents and groups" },
-  { name: "Wisconsin Food & Hospitality Expo", starts_on: "2027-03-10", ends_on: "2027-03-10", city: "West Allis", state: "WI", kind: "regional", who: "Wisconsin restaurants and hospitality", check: true },
-  { name: "New England Restaurant & Bar Show", starts_on: "2027-03-21", ends_on: "2027-03-22", city: "Boston", state: "MA", kind: "regional", who: "New England restaurants, bars, food retail", check: true },
-  { name: "Cater+Event", starts_on: "2027-03-22", ends_on: "2027-03-25", city: "New Orleans", state: "LA", kind: "national", who: "Caterers and event foodservice", check: true },
-  { name: "Bar & Restaurant Expo", starts_on: "2027-03-22", ends_on: "2027-03-24", city: "Las Vegas", state: "NV", kind: "national", who: "Independent bar and restaurant owners", check: true },
-  { name: "International Pizza Expo", starts_on: "2027-04-13", ends_on: "2027-04-15", city: "Las Vegas", state: "NV", kind: "national", who: "Pizzeria owners and buyers (salami, toppings)" },
-  { name: "Northwest Foodservice Show", starts_on: "2027-04-18", ends_on: "2027-04-19", city: "Portland", state: "OR", kind: "regional", who: "Oregon and Washington restaurant buyers", check: true },
-  { name: "National Restaurant Association Show", starts_on: "2027-05-22", ends_on: "2027-05-25", city: "Chicago", state: "IL", kind: "national", who: "Restaurant chains, independents, foodservice buyers" },
-  { name: "IDDBA (Dairy, Deli, Bakery)", starts_on: "2027-06-06", ends_on: "2027-06-08", city: "Atlanta", state: "GA", kind: "national", who: "Supermarket deli and cheese buyers, category managers" },
-  { name: "Texas Restaurant Show", starts_on: "2027-07-11", ends_on: "2027-07-12", city: "San Antonio", state: "TX", kind: "regional", who: "Texas and Southwest restaurants", check: true },
-  { name: "Summer Fancy Food Show", starts_on: "2027-07-25", ends_on: "2027-07-27", city: "New York", state: "NY", kind: "national", who: "Specialty retail, grocers, importers, distributors" },
-  { name: "California Restaurant Show", starts_on: "2027-09-12", ends_on: "2027-09-14", city: "Anaheim", state: "CA", kind: "regional", who: "California and Western restaurants", check: true },
-  { name: "Newtopia Now", starts_on: "2027-09-14", ends_on: "2027-09-16", city: "Rosemont", state: "IL", kind: "national", who: "Natural grocery buyers, emerging brands" },
-  { name: "Americas Food & Beverage Show", starts_on: "2027-09-27", ends_on: "2027-09-29", city: "Miami Beach", state: "FL", kind: "national", who: "Importers, distributors, foodservice buyers", check: true },
-  { name: "Nourish Summit & Expo", starts_on: "2027-10-05", ends_on: "2027-10-07", city: "Baltimore", state: "MD", kind: "national", who: "Natural grocery buyers and distributors", check: true },
-  // 17 Dec 2026: PLMA 2027 starts 16 Nov (do312 listing; 2026 was 15-17 Nov at Rosemont). One source only.
-  { name: "PLMA Private Label Trade Show", starts_on: "2027-11-16", ends_on: "2027-11-18", city: "Rosemont", state: "IL", kind: "national", who: "Retailer and wholesaler private-label buyers", check: true },
+  { name: "Temporada de verano Asia / Punta Hermosa (pop-ups y bazares de playa)", starts_on: "2027-01-08", ends_on: "2027-03-14", city: "Asia / Punta Hermosa", state: "LI", kind: "regional", who: "Veraneantes y surfistas: público directo para toallas, gorras y polos", check: true },
+  { name: "Pinta Lima (feria de arte)", starts_on: "2027-04-22", ends_on: "2027-04-25", city: "Miraflores, Lima", state: "LI", kind: "national", who: "Coleccionistas, galerías y marcas: arte, licencias y murales" },
+  { name: "ExpoPyme (junio)", starts_on: "2027-06-01", ends_on: "2027-06-03", city: "Jesús María, Lima", state: "LI", kind: "regional", who: "Emprendedores, compras corporativas y regalos de empresa", check: true },
+  { name: "Perú Moda", starts_on: "2027-08-01", ends_on: "2027-08-03", city: "Santiago de Surco, Lima", state: "LI", kind: "national", who: "Compradores de moda y marcas: colaboraciones y mayoristas", check: true },
+  { name: "Expodeco", starts_on: "2027-09-08", ends_on: "2027-09-12", city: "Lima", state: "LI", kind: "national", who: "Arquitectos, interioristas, hoteles y restaurantes: murales y arte" },
+  { name: "Grafinca (comunicación visual y publicidad)", starts_on: "2027-09-01", ends_on: "2027-09-03", city: "Lima", state: "LI", kind: "national", who: "Agencias y marcas: ilustración para campañas y merch", check: true },
+  { name: "Perú Deco", starts_on: "2027-10-01", ends_on: "2027-10-03", city: "Santiago de Surco, Lima", state: "LI", kind: "national", who: "Decoración y hogar: arte aplicado y licencias", check: true },
+  { name: "ExpoPyme (noviembre)", starts_on: "2027-11-02", ends_on: "2027-11-04", city: "Jesús María, Lima", state: "LI", kind: "regional", who: "Emprendedores, compras corporativas y regalos de fin de año", check: true },
+  { name: "Expotextil / Stampertex Perú", starts_on: "2027-11-04", ends_on: "2027-11-07", city: "Santiago de Surco, Lima", state: "LI", kind: "national", who: "Proveedores de sublimación y confección (toallas, polos)", check: true },
+  { name: "Lima Design Week", starts_on: "2027-11-17", ends_on: "2027-12-01", city: "Lima", state: "LI", kind: "national", who: "Diseñadores, marcas y público de diseño", check: true },
+  { name: "Feria del Patio MALI (Navidad)", starts_on: "2027-12-03", ends_on: "2027-12-05", city: "Cercado de Lima", state: "LI", kind: "regional", who: "Público de diseño y regalos: venta directa", check: true },
+  { name: "Bazar Navideño Cámara de Comercio de Lima", starts_on: "2027-12-04", ends_on: "2027-12-06", city: "Jesús María, Lima", state: "LI", kind: "regional", who: "Regalos de Navidad: venta directa y corporativa", check: true },
+  { name: "Feria Navideña Jockey", starts_on: "2027-12-15", ends_on: "2027-12-26", city: "Santiago de Surco, Lima", state: "LI", kind: "regional", who: "Compras de Navidad: venta directa", check: true },
 ];
 
 /** Shows still to come, soonest first (confirmed dates only). */
