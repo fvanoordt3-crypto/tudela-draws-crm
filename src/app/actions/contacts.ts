@@ -253,6 +253,8 @@ export async function updateContact(id: string, form: FormData) {
     next_step_at: str(form.get("next_step_at")),
     do_not_contact: form.get("do_not_contact") === "on",
   };
+  // Birthday (for the loyalty birthday WhatsApp): only written when the form has the field.
+  if (form.has("birthday")) patch.birthday = /^\d{4}-\d{2}-\d{2}$/.test(String(form.get("birthday"))) ? String(form.get("birthday")) : null;
   // Picklists that can also be changed with one tap at the top of the page: write them only when they
   // were changed in this form, so an older value on screen never undoes a newer one-tap change.
   for (const k of ["status", "relationship", "buying_role"] as const) {

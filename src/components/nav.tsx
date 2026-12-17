@@ -4,7 +4,7 @@ import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { BarChart3, Package, Receipt, BookOpen, Handshake, Mail, Send, Building2, CalendarCheck, LogOut, Map as MapIcon, Presentation, Upload, Users, UserCog, Settings } from "lucide-react";
+import { BarChart3, Brush, Heart, Sparkles, Receipt, BookOpen, Handshake, Send, Building2, CalendarCheck, LogOut, Map as MapIcon, Presentation, Upload, Users, UserCog, Settings } from "lucide-react";
 import { setLanguage, signOut } from "@/app/actions/session";
 import type { Dict, Lang } from "@/lib/i18n";
 import { label, ROLES } from "@/lib/picklists";
@@ -32,14 +32,17 @@ export function Nav({ t, lang, name, role, manager }: { t: Dict; lang: Lang; nam
       : { href: "/", label: t.myDay, icon: CalendarCheck, phone: true },
     { href: "/contacts", label: t.contacts, icon: Users, phone: true },
     // Customers are accounts (companies) more than people, so reps need them on the phone bar.
-    { href: "/companies", label: t.companies, short: lang === "it" ? "Empresas" : "Companies", icon: Building2, phone: true },
+    { href: "/companies", label: t.companies, short: lang === "it" ? "Empresas" : "Companies", icon: Building2, phone: false },
     { href: "/map", label: lang === "it" ? "Mapa y zonas" : "Map & territories", short: lang === "it" ? "Mapa" : "Map", icon: MapIcon, phone: true, also: ["/territories", "/near"] },
     ...(supervisor ? [{ href: "/insights", label: lang === "it" ? "Dashboard" : "Dashboard", icon: BarChart3, phone: false }] : []),
     // Client sales ranking (15 Dec): admin and managers only; reps see sales on each account page.
     ...(manager ? [{ href: "/sales", label: lang === "it" ? "Ventas a clientes" : "Client sales", icon: Receipt, phone: false }] : []),
-    { href: "/deals", label: lang === "it" ? "Negocios" : "Deals", icon: Handshake, phone: false },
-    // Samples tracker (16 Dec): reps see their own, admin and managers the team.
-    { href: "/samples", label: lang === "it" ? "Muestras" : "Samples", icon: Package, phone: false },
+    // Tudela: loyalty for past buyers (B2C), services pipeline (murals, collabs, licensing), brand collaborations, B2B deals.
+    { href: "/loyalty", label: lang === "it" ? "Fidelización" : "Loyalty", icon: Heart, phone: true },
+    { href: "/services", label: lang === "it" ? "Servicios" : "Services", icon: Brush, phone: false },
+    { href: "/collabs", label: lang === "it" ? "Colaboraciones" : "Collaborations", icon: Sparkles, phone: false },
+    { href: "/deals", label: lang === "it" ? "Negocios B2B" : "B2B deals", icon: Handshake, phone: false },
+    // The samples tracker (/samples) still exists but is hidden from the menu: add the line back if needed.
     { href: "/catalog", label: lang === "it" ? "Catálogo" : "Catalog", icon: BookOpen, phone: true },
     { href: "/shows", label: lang === "it" ? "Ferias" : "Shows", icon: Presentation, phone: true },
     ...(role === "viewer" ? [] : [{ href: "/campaigns", label: "Outreach", icon: Send, phone: false }]),

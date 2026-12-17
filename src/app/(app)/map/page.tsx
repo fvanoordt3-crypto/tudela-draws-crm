@@ -20,7 +20,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
   const [{ data: people }, { data: seats }, { data: rows }, { data: cos }] = await Promise.all([
     supabase.from("profiles").select("id, full_name, territory, role").eq("active", true).neq("role", "viewer").order("full_name"),
     supabase.from("sales_seats").select("key, display_name, territory, profile_id"),
-    supabase.from("contacts").select("id, full_name, company_name, company_id, status, city, province, owner_id").is("deleted_at", null).eq("audience", "business").limit(50000),
+    supabase.from("contacts").select("id, full_name, company_name, company_id, status, city, province, owner_id").is("deleted_at", null).limit(50000),
     supabase.from("companies").select("id, name, city, province, account_type, owner_id").is("deleted_at", null).limit(50000),
   ]);
   const companies = ((cos ?? []) as MapCompany[]).map((c) => ({ ...c, province: c.province ? c.province.trim().toUpperCase() : null }));
