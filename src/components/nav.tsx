@@ -70,7 +70,7 @@ export function Nav({ t, lang, name, role, manager }: { t: Dict; lang: Lang; nam
           <div className="mt-3 flex items-center justify-between">
             <div className="flex gap-2 text-xs">
               {(["en", "it"] as const).map((l) => (
-                <button key={l} onClick={() => setLanguage(l)} className={l === lang ? "font-semibold" : "text-muted hover:text-ink"}>{l.toUpperCase()}</button>
+                <button key={l} onClick={() => setLanguage(l)} className={l === lang ? "font-semibold" : "text-muted hover:text-ink"}>{l === "it" ? "ES" : "EN"}</button>
               ))}
             </div>
             <form action={signOut}>
