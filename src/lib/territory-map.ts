@@ -1,6 +1,6 @@
 // Territory map: where a rep's contacts are, how dense, and where the gaps are.
 // Places are found from the city and state already on each contact, using a
-// list of US city locations served by the app itself (public/geo/us-places.json,
+// list of Peru town locations served by the app itself (public/geo/pe-places.json,
 // built from the free "zipcodes" list). Nothing is sent to an outside service.
 
 import { regionOf } from "@/lib/provinces";

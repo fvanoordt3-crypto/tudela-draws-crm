@@ -1,7 +1,7 @@
 // "Near me": accounts sorted by distance from where the rep stands.
 // Every account gets the best point we have, with no outside service at page load:
 //   exact  = the street address, placed once by the free US Census geocoder and saved on the account (custom.geo)
-//   town   = the middle of its town, from the app's own US town list (public/geo/us-places.json)
+//   town   = the middle of its town, from the app's own Peru town list (public/geo/pe-places.json)
 //   state  = only the state is known: listed apart, never given a made-up distance
 // The phone's location never leaves the phone: all sorting happens in the browser.
 

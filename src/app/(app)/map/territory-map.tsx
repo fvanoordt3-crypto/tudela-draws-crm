@@ -41,17 +41,9 @@ const STATE_FILL = { team: 0.55, picked: 0.7, other: 0.25 } as const;
 let geo: Promise<{ places: Places; states: GeoJSON.FeatureCollection }> | null = null;
 function loadGeo() {
   geo ??= Promise.all([
-    fetch("/geo/us-places.json").then((r) => r.json() as Promise<Places>),
-    fetch("/geo/us-states.json").then((r) => r.json()),
-    // Mexico's outline (Natural Earth, public domain), served by the app itself. If it fails, the US map still shows.
-    fetch("/geo/mexico.json").then((r) => r.json() as Promise<GeoJSON.FeatureCollection>).catch(() => null),
-    import("topojson-client"),
-  ]).then(([places, topo, mx, tj]) => {
-    const us = tj.feature(topo, topo.objects.states) as unknown as GeoJSON.FeatureCollection;
-    // Contacts in Mexico with no known town sit in the middle of the country.
-    places.states.MX ??= [23.8, -102.5];
-    return { places, states: { ...us, features: [...us.features, ...(mx?.features ?? [])] } };
-  });
+    fetch("/geo/pe-places.json").then((r) => r.json() as Promise<Places>),
+    fetch("/geo/peru-departments.json").then((r) => r.json() as Promise<GeoJSON.FeatureCollection>),
+  ]).then(([places, states]) => ({ places, states }));
   geo.catch(() => { geo = null; });
   return geo;
 }
@@ -82,7 +74,7 @@ export function TerritoryMap({ lang, contacts, companies, allContacts, allCompan
   const layer = useRef<Leaflet.LayerGroup | null>(null);
   const stateLayer = useRef<Leaflet.GeoJSON | null>(null);
   const labelLayer = useRef<Leaflet.LayerGroup | null>(null);
-  const [zoom, setZoom] = useState(4);
+  const [zoom, setZoom] = useState(5);
   const [data, setData] = useState<{ places: Places; states: GeoJSON.FeatureCollection } | null>(null);
   const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
@@ -135,7 +127,7 @@ export function TerritoryMap({ lang, contacts, companies, allContacts, allCompan
         await import("leaflet.heat");
         if (off || !box.current) return;
         lib.current = Lf;
-        const m = Lf.map(box.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: true, minZoom: 3, maxZoom: 15 }).setView([39.5, -98.35], 4);
+        const m = Lf.map(box.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: true, minZoom: 3, maxZoom: 15 }).setView([-9.2, -75.0], 5);
         Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',

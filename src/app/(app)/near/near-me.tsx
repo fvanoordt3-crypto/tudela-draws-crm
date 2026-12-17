@@ -47,7 +47,7 @@ export function NearMe({ accounts, lang }: { accounts: NearAccount[]; lang: "en"
   const asked = useRef(new Set<string>());
 
   useEffect(() => {
-    fetch("/geo/us-places.json").then((r) => r.json() as Promise<Places>).then(setPlaces).catch(() => setStatus("error"));
+    fetch("/geo/pe-places.json").then((r) => r.json() as Promise<Places>).then(setPlaces).catch(() => setStatus("error"));
   }, []);
 
   const locateMe = useCallback(() => {

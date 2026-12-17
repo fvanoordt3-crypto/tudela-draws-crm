@@ -53,7 +53,7 @@ export function RoutePlanner({ ids, kind = "contact" }: { ids: string[]; kind?: 
     setOpen(true); setSaved(null); setError("");
     const [s, pl] = await Promise.all([
       planStops(ids.slice(0, 60).map((id) => ({ kind, id }))),
-      places.current ? Promise.resolve(places.current) : fetch("/geo/us-places.json").then((r) => r.json() as Promise<Places>).catch(() => null),
+      places.current ? Promise.resolve(places.current) : fetch("/geo/pe-places.json").then((r) => r.json() as Promise<Places>).catch(() => null),
     ]);
     places.current = pl;
     setStops(s.map(toStop));
