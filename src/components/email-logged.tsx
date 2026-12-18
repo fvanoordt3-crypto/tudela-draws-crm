@@ -27,7 +27,7 @@ export function useTapLog(contactId: string, enabled = true) {
   const last = useRef<Record<string, number>>({});
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // [English, Italian, Italian ending]: "Email registrata", "SMS registrato".
-  const NAME: Record<TapKind, [string, string, string]> = { email: ["Email", "Email", "a"], call: ["Call", "Chiamata", "a"], text: ["Text", "SMS", "o"], whatsapp: ["WhatsApp", "Messaggio WhatsApp", "o"] };
+  const NAME: Record<TapKind, [string, string, string]> = { email: ["Email", "Correo", "o"], call: ["Call", "Llamada", "a"], text: ["Text", "SMS", "o"], whatsapp: ["WhatsApp", "Mensaje de WhatsApp", "o"] };
 
   const hideLater = (ms: number) => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setState(null), ms); };
 
