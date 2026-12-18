@@ -5,7 +5,7 @@ import { Eye, EyeOff, Fingerprint, Loader2, ScanFace } from "lucide-react";
 import { startAuthentication } from "@simplewebauthn/browser";
 import { passkeySignInOptions, passkeySignInVerify, unlockAfterPassword } from "@/app/actions/passkey";
 import { skipCodeOnTrustedComputer } from "@/app/actions/trust";
-import { sendPasswordReset, setLanguage, signInWithGoogle, signUp } from "@/app/actions/session";
+import { sendPasswordReset, signInWithGoogle, signUp } from "@/app/actions/session";
 import { createClient } from "@/lib/supabase/client";
 import { Button, Input, Label } from "@/components/ui";
 import type { Dict, Lang } from "@/lib/i18n";
@@ -168,11 +168,6 @@ export function LoginForms({ t, lang, googleEnabled, signupEnabled, faceId = fal
           <button type="button" className="font-medium text-brand-600" onClick={() => setMode(mode === "in" ? "up" : "in")}>{mode === "in" ? t.signUp : t.signIn}</button>
         </p>
       )}
-      <div className="mt-5 flex justify-center gap-2 text-xs">
-        {(["it", "en"] as const).map((l) => (
-          <button key={l} type="button" onClick={() => setLanguage(l)} className={l === lang ? "font-semibold text-ink" : "text-muted"}>{l === "it" ? "ES" : "EN"}</button>
-        ))}
-      </div>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { Brush, Building2, Heart, MoreHorizontal, Sparkles, Receipt, BookOpen, Handshake, Send, CalendarCheck, LogOut, Map as MapIcon, Presentation, TrendingUp, Upload, Users, UserCog, Settings } from "lucide-react";
-import { setLanguage, signOut } from "@/app/actions/session";
+import { signOut } from "@/app/actions/session";
 import type { Dict, Lang } from "@/lib/i18n";
 import { label, ROLES } from "@/lib/picklists";
 
@@ -46,11 +46,7 @@ export function Nav({ t, lang, name, role, manager }: { t: Dict; lang: Lang; nam
           <Link href="/account" className="block truncate text-sm font-medium hover:text-brand-700">{name}</Link>
           <p className="text-xs text-muted">{label(ROLES, role, lang)}</p>
           <div className="mt-3 flex items-center justify-between">
-            <div className="flex gap-2 text-xs">
-              {(["en", "it"] as const).map((l) => (
-                <button key={l} onClick={() => setLanguage(l)} className={l === lang ? "font-semibold" : "text-muted hover:text-ink"}>{l === "it" ? "ES" : "EN"}</button>
-              ))}
-            </div>
+<span />
             <form action={signOut}>
               <button className="flex items-center gap-1 text-xs text-muted hover:text-ink" title={t.signOut}><LogOut size={14} />{t.signOut}</button>
             </form>

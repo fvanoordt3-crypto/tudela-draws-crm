@@ -25,7 +25,7 @@ export default async function TeamPage() {
   const supabase = await createClient();
   const [{ data: users }, { data: counts }, { data: conflicts }, { data: allow }, { data: sec }, { data: seats }] = await Promise.all([
     supabase.from("profiles").select("*").order("full_name"),
-    supabase.from("contacts").select("owner_id, seat:custom->>sales_manager, pending:custom->>seat_pending").is("deleted_at", null).eq("audience", "business").limit(20000),
+    supabase.from("contacts").select("owner_id, seat:custom->>sales_manager, pending:custom->>seat_pending").is("deleted_at", null).limit(20000),
     supabase
       .from("ownership_conflicts")
       .select("id, created_at, contact_id, contacts(full_name, company_name), claimer:profiles!ownership_conflicts_claimed_by_fkey(full_name), owner:profiles!ownership_conflicts_current_owner_fkey(full_name)")

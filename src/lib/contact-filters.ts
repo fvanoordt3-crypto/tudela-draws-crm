@@ -26,9 +26,7 @@ export async function applyContactFilters(supabase: Supa, query: any, f: Contact
     const term = f.q.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[%,()]/g, " ");
     q = q.ilike("search_text", `%${term}%`);
   }
-  // joe 14 Dec: this CRM is for the B2B sales reps only. E-commerce shoppers (audience = consumer)
-  // will live in a separate CRM, so they never show here, whatever the link says.
-  q = q.eq("audience", "business");
+  // Tudela sells mostly to consumers, so business and consumer contacts both show here.
   if (f.show) q = q.eq("trade_show_id", f.show);
   // Outside the US: the country lives in the contact's extra details (only set when not US).
   if (f.country === "abroad") q = q.not("custom->>country", "is", null);

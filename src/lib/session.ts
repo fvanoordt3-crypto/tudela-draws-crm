@@ -16,8 +16,9 @@ export interface Profile {
 }
 
 export async function getLang(): Promise<Lang> {
-  const c = (await cookies()).get("lang")?.value;
-  return c === "en" ? "en" : "it"; // "it" is the Spanish slot (Tudela Draws): Spanish unless the user picked English
+  // Tudela Draws is Spanish only ("it" is the Spanish slot). To bring back the English switch,
+  // read the "lang" cookie here again and restore the ES/EN buttons in src/components/nav.tsx.
+  return "it";
 }
 
 /** The AE's time zone (set by <TimeZoneCookie/>: their saved choice, else their device's), for showing and saving times; Eastern until known. */
