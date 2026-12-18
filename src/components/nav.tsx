@@ -4,7 +4,7 @@ import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { Brush, Building2, ChevronDown, Heart, MoreHorizontal, Sparkles, Receipt, BookOpen, Handshake, Send, CalendarCheck, LogOut, Map as MapIcon, Presentation, TrendingUp, Upload, Users, UserCog, Settings } from "lucide-react";
+import { Brush, Building2, Heart, MoreHorizontal, Sparkles, Receipt, BookOpen, Handshake, Send, CalendarCheck, LogOut, Map as MapIcon, Presentation, TrendingUp, Upload, Users, UserCog, Settings } from "lucide-react";
 import { setLanguage, signOut } from "@/app/actions/session";
 import type { Dict, Lang } from "@/lib/i18n";
 import { label, ROLES } from "@/lib/picklists";
@@ -25,10 +25,8 @@ export function Nav({ t, lang, name, role, manager }: { t: Dict; lang: Lang; nam
   const { items, more, es } = menu(t, lang, role);
   void manager;
   const all = [...items, ...more];
-  const inMore = more.some((i) => i.href !== "/" && (path.startsWith(i.href) || ("also" in i && i.also?.some((a) => path.startsWith(a)))));
-  const [open, setOpen] = useState(false);
-  const showMore = open || inMore;
-  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || !!all.find((i) => i.href === href && "also" in i && i.also?.some((a) => path.startsWith(a))));
+  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || !!all.find((i) => i.href === href && ((i as { also?: string[] }).also ?? []).some((a) => path.startsWith(a))));
+  const inMore = !items.some((i) => i.phone && active(i.href)) && path !== "/";
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-line bg-white md:flex">
@@ -40,17 +38,6 @@ export function Nav({ t, lang, name, role, manager }: { t: Dict; lang: Lang; nam
           {items.map((i) => (
             <Link key={i.href} href={i.href} data-nav={i.href} className={clsx("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm", active(i.href) ? "bg-brand-50 font-medium text-brand-700" : "text-stone-600 hover:bg-stone-50 hover:text-ink", pulse === i.href && "animate-pulse ring-2 ring-brand-500 ring-offset-2")}>
               <i.icon size={18} strokeWidth={1.8} />
-              {i.label}
-            </Link>
-          ))}
-          <button type="button" onClick={() => setOpen(!showMore)} className="mt-2 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-stone-500 hover:bg-stone-50 hover:text-ink">
-            <MoreHorizontal size={18} strokeWidth={1.8} />
-            {es ? "Más" : "More"}
-            <ChevronDown size={14} className={clsx("ml-auto transition-transform", showMore && "rotate-180")} />
-          </button>
-          {showMore && more.map((i) => (
-            <Link key={i.href} href={i.href} data-nav={i.href} className={clsx("flex items-center gap-3 rounded-lg py-1.5 pl-6 pr-3 text-[13px]", active(i.href) ? "bg-brand-50 font-medium text-brand-700" : "text-stone-500 hover:bg-stone-50 hover:text-ink", pulse === i.href && "animate-pulse ring-2 ring-brand-500 ring-offset-2")}>
-              <i.icon size={16} strokeWidth={1.8} />
               {i.label}
             </Link>
           ))}
@@ -91,25 +78,29 @@ export function Nav({ t, lang, name, role, manager }: { t: Dict; lang: Lang; nam
 // To bring a page back to the main menu, move its line from `more` to `items`.
 function menu(t: Dict, lang: Lang, role: string) {
   const es = lang === "it";
+  // Maestri-style flat menu (Franco, 18 Dec): the 9 tabs Tudela uses every week, then Configuración.
+  // Other pages are opened from inside these (Fidelización from Ventas, Servicios and Colaboraciones from
+  // Empresas, Importar from Contactos, Usuarios from Configuración). To show one in the menu, move it to `items`.
   const items = [
     { href: "/", label: es ? "Hoy" : "Today", icon: CalendarCheck, phone: true },
     { href: "/contacts", label: t.contacts, icon: Users, phone: true },
-    { href: "/ventas", label: es ? "Ventas" : "Sales", icon: Receipt, phone: true },
+    { href: "/companies", label: es ? "Empresas" : "Companies", icon: Building2, phone: false, also: ["/deals", "/services", "/collabs"] },
+    { href: "/map", label: es ? "Mapa" : "Map", icon: MapIcon, phone: false, also: ["/territories", "/near"] },
+    { href: "/ventas", label: es ? "Ventas" : "Sales", icon: Receipt, phone: true, also: ["/loyalty"] },
     { href: "/utilidad", label: es ? "Utilidad" : "Profit", icon: TrendingUp, phone: true },
-    { href: "/shows", label: es ? "Eventos y ferias" : "Events & fairs", short: es ? "Eventos" : "Events", icon: Presentation, phone: false },
+    { href: "/shows", label: es ? "Ferias" : "Fairs", icon: Presentation, phone: false },
+    { href: "/catalog", label: es ? "Catálogo y stock" : "Catalog & stock", short: es ? "Catálogo" : "Catalog", icon: BookOpen, phone: false },
+    ...(role === "viewer" ? [] : [{ href: "/campaigns", label: "Outreach", icon: Send, phone: false }]),
+    { href: "/account", label: es ? "Configuración" : "Settings", icon: Settings, phone: false, also: ["/team"] },
   ];
+  // Not in the menu: reached from the pages above (and listed on the phone's "Más" page).
   const more = [
-    ...(role === "viewer" ? [] : [{ href: "/campaigns", label: "Outreach", icon: Send }]),
-    { href: "/catalog", label: es ? "Productos y stock" : "Products & stock", icon: BookOpen },
     { href: "/loyalty", label: es ? "Fidelización" : "Loyalty", icon: Heart },
-    { href: "/map", label: es ? "Mapa" : "Map", icon: MapIcon, also: ["/territories", "/near"] },
     { href: "/services", label: es ? "Murales y servicios" : "Murals & services", icon: Brush },
     { href: "/collabs", label: es ? "Colaboraciones" : "Collaborations", icon: Sparkles },
-    { href: "/companies", label: es ? "Empresas" : "Companies", icon: Building2 },
     { href: "/deals", label: es ? "Negocios B2B" : "B2B deals", icon: Handshake },
     ...(role === "viewer" ? [] : [{ href: "/import", label: t.import, icon: Upload }]),
     ...(role === "admin" ? [{ href: "/team", label: es ? "Usuarios" : "Users", icon: UserCog }] : []),
-    { href: "/account", label: es ? "Configuración" : "Settings", icon: Settings },
   ];
   return { items, more, es };
 }

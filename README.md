@@ -6,16 +6,20 @@ Next.js 15 + Supabase (base de datos, login, archivos) + Cloudflare Workers (hos
 
 ## Qué trae
 
-Menú corto (pedido del cliente, 17 dic 2026): cinco pestañas y el resto en **Más**. Para mover una página al menú principal, edita `src/components/nav.tsx` (listas `items` y `more`).
+Menú lateral plano, como el CRM de Maestri (pedido del cliente, 18 dic 2026). Para cambiarlo, edita `src/components/nav.tsx` (lista `items`; `more` solo aparece en el celular, en /mas).
 
 | Pestaña | Para qué |
 |---|---|
 | **Hoy** | Tareas, seguimientos, cumpleaños y próximos eventos con sus contactos |
-| **Contactos** | Clientes, prospects, consumidores, surf shops, hoteles; varias personas por empresa |
-| **Ventas** | Todas las ventas y los pedidos abiertos (pendiente de envío, espera de voucher…). Subir el Excel cada semana sin duplicar |
-| **Utilidad** | Utilidad del mes (precio menos costo) contra la meta de S/ 4,000, y qué productos dejan más |
-| **Eventos y ferias** | Ferias con costo, leads, ventas y utilidad; contactos que organizan o participan |
-| Más › Outreach, Productos y stock, Fidelización, Mapa, Murales y servicios, Colaboraciones, Empresas, Negocios B2B, Importar, Usuarios, Configuración | |
+| **Contactos** | Clientes, consumidores, surf shops, hoteles; DNI, edad, dirección y origen de cada cliente |
+| **Empresas** | Tiendas, marcas y proveedores (con botones a Negocios B2B, Murales y servicios, Colaboraciones) |
+| **Mapa** | Clientes por departamento y distrito |
+| **Ventas** | Todas las ventas, pedidos abiertos y ventas por origen. Subir el Excel cada semana sin duplicar |
+| **Utilidad** | Utilidad del mes contra la meta de S/ 4,000, gastos (BD COSTOS) y qué productos dejan más |
+| **Ferias** | Ferias con costo, ventas y utilidad; contactos que organizan o participan |
+| **Catálogo y stock** | Precio, costo de producción, stock y mensaje de agotado |
+| **Outreach** | Envíos por WhatsApp, Instagram, Facebook y correo |
+| **Configuración** | Cuenta; Usuarios y permisos para el administrador |
 
 Números del negocio que se pueden cambiar (meta mensual, aviso de eventos, stock bajo): `src/lib/business.ts`.
 

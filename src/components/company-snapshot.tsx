@@ -16,6 +16,7 @@ const ACCOUNT: Record<string, { en: string; it: string; tone: string }> = {
   prospect: { en: "Prospect", it: "Prospecto", tone: "bg-sky-50 text-sky-800" },
   partner: { en: "Partner", it: "Aliado", tone: "bg-violet-50 text-violet-800" },
   former_customer: { en: "Former client", it: "Ex cliente", tone: "bg-stone-100 text-stone-700" },
+  supplier: { en: "Supplier", it: "Proveedor", tone: "bg-stone-100 text-stone-700" },
 };
 
 /**

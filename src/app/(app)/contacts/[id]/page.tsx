@@ -69,7 +69,7 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
     supabase.from("deals").select("id, name, stage, value, next_step_at").is("deleted_at", null).or(c.company_id ? `contact_id.eq.${id},company_id.eq.${c.company_id}` : `contact_id.eq.${id}`).order("updated_at", { ascending: false }).limit(10),
     // Orders logged for this account, to learn its reorder rhythm.
     supabase.from("activities").select("occurred_at").eq("outcome", "order").or(c.company_id ? `contact_id.eq.${id},company_id.eq.${c.company_id}` : `contact_id.eq.${id}`).order("occurred_at", { ascending: false }).limit(24),
-    supabase.from("purchases").select("id, purchased_on, channel, items, total").eq("contact_id", id).order("purchased_on", { ascending: false }).limit(50),
+    supabase.from("purchases").select("id, purchased_on, channel, items, total, status, origin, cost, payment_method, promo_code, delivery").eq("contact_id", id).order("purchased_on", { ascending: false }).limit(50),
   ]);
   const seatOwner = c.custom?.seat_pending ? ((seatRow?.display_name as string | undefined) ?? (c.custom?.sales_manager as string | undefined)) : undefined;
   // Offer "Send from CRM" only when the mailbox works and was allowed to send; otherwise a "connect" hint.
@@ -254,6 +254,20 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
               </div>
             </div>
           )}
+          {(() => {
+            // Data from the client's Excel (BD CLIENTES), kept in the contact's custom fields.
+            const x = (c.custom ?? {}) as Record<string, string | undefined>;
+            const rows = [[L("ID (DNI)", "DNI"), x.dni], [L("Gender", "Sexo"), x.gender], [L("Age", "Edad"), x.age], [L("Address", "Dirección"), x.address], [L("District", "Distrito"), x.district], [L("Origin", "Origen"), c.lead_source]]
+              .filter(([, v]) => v && !["consumer", "other"].includes(String(v)));
+            return rows.length ? (
+              <div className="rounded-xl border border-line bg-white p-4">
+                <h2 className="mb-2 text-sm font-semibold">{L("Customer details", "Datos del cliente")}</h2>
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
+                  {rows.map(([k, v]) => <div key={k}><dt className="text-[11px] text-muted">{k}</dt><dd>{v}</dd></div>)}
+                </dl>
+              </div>
+            ) : null;
+          })()}
           <PurchasesCard contactId={c.id} purchases={(purchases.data ?? []) as Purchase[]} lang={lang} canEdit={me.role !== "viewer"} />
           <Card title={L("Deals", "Negocios")} action={me.role !== "viewer" ? <Link href={`/deals?new=1&contact=${c.id}`} className="inline-flex items-center gap-1 text-xs font-medium text-brand-700"><Plus size={14} /> {L("New deal", "Nuevo")}</Link> : undefined}>
             {(deals.data ?? []).length ? (

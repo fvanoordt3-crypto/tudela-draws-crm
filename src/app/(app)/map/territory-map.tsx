@@ -318,7 +318,7 @@ export function TerritoryMap({ lang, contacts, companies, allContacts, allCompan
 
   const pickedContacts = useMemo(() => (picked ? (pickedAll ? allContacts : contacts).filter((c) => c.province === picked).sort((a, b) => (a.company_name ?? "").localeCompare(b.company_name ?? "") || a.full_name.localeCompare(b.full_name)) : []), [picked, pickedAll, contacts, allContacts]);
   const pickedCompanies = useMemo(() => (picked ? (pickedAll ? allCompanies : companies).filter((c) => c.province === picked).sort((a, b) => a.name.localeCompare(b.name)) : []), [picked, pickedAll, companies, allCompanies]);
-  const TYPE: Record<string, string> = { customer: L("Customer", "Cliente"), prospect: L("Prospect", "Prospecto"), former_customer: L("Former customer", "Ex cliente") };
+  const TYPE: Record<string, string> = { customer: L("Customer", "Cliente"), prospect: L("Prospect", "Prospecto"), former_customer: L("Former customer", "Ex cliente"), supplier: L("Supplier", "Proveedor") };
 
   const repName = team ? L("Whole team", "Todo el equipo") : who?.name ?? "";
   const FILTERS: { v: Filter; label: string }[] = [

@@ -1,10 +1,11 @@
 import Link from "@/components/link";
 import { createClient } from "@/lib/supabase/server";
-import { getT, getTz, requireProfile } from "@/lib/session";
+import { getT, getTz, isManager, requireProfile } from "@/lib/session";
 import { localDate } from "@/lib/dates";
 import { monthName } from "@/lib/period";
 import { soles } from "@/lib/services";
 import { MONTHLY_PROFIT_GOAL } from "@/lib/business";
+import { Expenses, type Expense } from "./expenses";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ type Sale = { purchased_on: string; total: number | null; cost: number | null; q
  * when the file has none, from the product's cost in Productos y stock.
  */
 export default async function ProfitPage() {
-  await requireProfile();
+  const me = await requireProfile();
   const { lang } = await getT();
   const tz = await getTz();
   const L = (en: string, it: string) => (lang === "it" ? it : en);
@@ -30,11 +31,14 @@ export default async function ProfitPage() {
   const from90 = new Date(Date.UTC(y, m - 1, d - 90)).toISOString().slice(0, 10);
 
   const supabase = await createClient();
-  const [{ data: months }, { data: recent }, { data: products }] = await Promise.all([
+  const [{ data: months }, { data: recent }, { data: products }, { data: expenses }] = await Promise.all([
     supabase.from("monthly_profit").select("month, sales, revenue, cost, profit, without_cost").gte("month", from12).order("month", { ascending: false }),
     supabase.from("purchases").select("purchased_on, total, cost, quantity, product, items, origin").eq("status", "done").gte("purchased_on", from90 < monthStart ? from90 : monthStart).limit(5000),
     supabase.from("products").select("name, unit_cost, retail_price, price").eq("active", true).not("unit_cost", "is", null),
+    supabase.from("expenses").select("id, spent_on, kind, status, description, amount, tax").order("spent_on", { ascending: false }).limit(40),
   ]);
+  // Monthly expenses (not stock purchases: each sale already carries its product cost).
+  const monthExpenses = ((expenses ?? []) as Expense[]).filter((e) => e.spent_on >= monthStart && e.kind !== "purchase").reduce((a, e) => a + Number(e.amount) + Number(e.tax), 0);
 
   // Sales without a cost in the file: use the product's cost from the catalog when the names match.
   const costOf = new Map((products ?? []).map((p) => [String(p.name).toLowerCase(), Number(p.unit_cost)]));
@@ -102,7 +106,7 @@ export default async function ProfitPage() {
         {tile(L("Sales (gross)", "Ventas (bruto)"), soles(revenue), L(`${thisMonth.length} sales`, `${thisMonth.length} ventas`))}
         {tile(L("Production cost", "Costo de producción"), soles(cost))}
         {tile(L("Profit", "Utilidad"), soles(profit))}
-        {tile(L("Margin", "Margen"), revenue ? `${Math.round((profit / revenue) * 100)}%` : "—")}
+        {tile(L("Margin", "Margen"), revenue ? `${Math.round((profit / revenue) * 100)}%` : "—", monthExpenses ? L(`After expenses: ${soles(profit - monthExpenses)}`, `Después de gastos: ${soles(profit - monthExpenses)}`) : undefined)}
       </div>
 
       <section className="rounded-2xl border border-line bg-white p-4">
@@ -127,6 +131,8 @@ export default async function ProfitPage() {
           </table>
         </div>
       </section>
+
+      <Expenses rows={(expenses ?? []) as Expense[]} canEdit={isManager(me)} />
 
       <section className="rounded-2xl border border-line bg-white p-4">
         <h2 className="mb-2 text-sm font-semibold">{L("Month by month", "Mes a mes")}</h2>
