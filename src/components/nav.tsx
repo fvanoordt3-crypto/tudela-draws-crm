@@ -41,6 +41,17 @@ export function Nav({ t, lang, name, role, manager }: { t: Dict; lang: Lang; nam
               {i.label}
             </Link>
           ))}
+          <button type="button" onClick={() => setOpen(!showMore)} className="mt-2 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-stone-500 hover:bg-stone-50 hover:text-ink">
+            <MoreHorizontal size={18} strokeWidth={1.8} />
+            {es ? "Más" : "More"}
+            <ChevronDown size={14} className={clsx("ml-auto transition-transform", showMore && "rotate-180")} />
+          </button>
+          {showMore && more.map((i) => (
+            <Link key={i.href} href={i.href} data-nav={i.href} className={clsx("flex items-center gap-3 rounded-lg py-1.5 pl-6 pr-3 text-[13px]", active(i.href) ? "bg-brand-50 font-medium text-brand-700" : "text-stone-500 hover:bg-stone-50 hover:text-ink", pulse === i.href && "animate-pulse ring-2 ring-brand-500 ring-offset-2")}>
+              <i.icon size={16} strokeWidth={1.8} />
+              {i.label}
+            </Link>
+          ))}
         </nav>
         <div className="border-t border-line p-4">
           <Link href="/account" className="block truncate text-sm font-medium hover:text-brand-700">{name}</Link>
