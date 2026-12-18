@@ -188,8 +188,8 @@ export function TerritoryMap({ lang, contacts, companies, allContacts, allCompan
         if (!st) return;
         const rs = cover.get(st.code) ?? [];
         const n = counts.get(st.code) ?? ZERO;
-        const whoText = rs.length ? rs.map((r) => first(r.name)).join(" + ") : L("No AE yet", "Sin vendedor");
-        l.bindTooltip(`<b>${esc(st.name)}</b> · ${esc(whoText)}<br/>${n.contacts} ${L("contacts", "contactos")} · ${n.companies} ${L("companies", "empresas")}<br/><span style="color:#78716c">${L("Click to see who", "Haz clic para ver quiénes")}</span>`, { sticky: true, direction: "top" });
+        const whoText = rs.length ? ` · ${rs.map((r) => first(r.name)).join(" + ")}` : "";
+        l.bindTooltip(`<b>${esc(st.name)}</b>${esc(whoText)}<br/>${n.contacts} ${L("contacts", "contactos")} · ${n.companies} ${L("companies", "empresas")}<br/><span style="color:#78716c">${L("Click to see who", "Haz clic para ver quiénes")}</span>`, { sticky: true, direction: "top" });
         l.on("click", () => setPicked(st.code));
       },
     }).addTo(m);
@@ -325,7 +325,7 @@ export function TerritoryMap({ lang, contacts, companies, allContacts, allCompan
     { v: "all", label: L("All", "Todos") }, { v: "client", label: L("Clients", "Clientes") }, { v: "lead", label: L("Leads", "Lead") }, { v: "prospect", label: L("Prospects", "Prospecto") },
   ];
   const time = new Date(loadedAt).toLocaleTimeString(lang === "it" ? "es-PE" : "en-US", { hour: "numeric", minute: "2-digit" });
-  const repsOf = (st: string) => cover.get(st)?.map((x) => <span key={x.id} className="mr-1 inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full" style={{ background: x.color }} />{first(x.name)}</span>) ?? <span className="text-muted">{L("no AE", "sin vendedor")}</span>;
+  const repsOf = (st: string) => cover.get(st)?.map((x) => <span key={x.id} className="mr-1 inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full" style={{ background: x.color }} />{first(x.name)}</span>) ?? null;
 
   // Downloads: the same rows and filters as on screen.
   const STATUS_LABEL: Record<string, string> = { client: L("Client", "Cliente"), lead: L("Lead", "Lead"), prospect: L("Prospect", "Prospecto"), other: L("Other", "Otro") };
@@ -537,7 +537,7 @@ export function TerritoryMap({ lang, contacts, companies, allContacts, allCompan
                 {emptyStates.map((s) => {
                   const nCo = counts.get(s)?.companies ?? 0;
                   return (
-                    <button key={s} type="button" onClick={() => pickState(s)} title={`${NAME[s]} · ${cover.get(s)?.map((r) => first(r.name)).join(" + ") ?? L("no AE", "sin vendedor")}${nCo ? ` · ${nCo} ${L("companies", "empresas")}` : ""}`}
+                    <button key={s} type="button" onClick={() => pickState(s)} title={`${NAME[s]} · ${cover.get(s)?.map((r) => first(r.name)).join(" + ") ?? ""}${nCo ? ` · ${nCo} ${L("companies", "empresas")}` : ""}`}
                       className="flex items-center gap-1 rounded-full border border-line bg-white px-2 py-0.5 text-xs hover:border-stone-400">
                       {(cover.get(s) ?? []).map((r) => <span key={r.id} className="h-2 w-2 rounded-full" style={{ background: r.color }} />)}
                       {s}{nCo > 0 && <span className="text-muted">· {nCo} {L("co.", "emp.")}</span>}

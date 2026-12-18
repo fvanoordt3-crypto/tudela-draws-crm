@@ -10,6 +10,7 @@ import { ACTIVITY_OUTCOMES, ACTIVITY_TYPES, BUYING_ROLES, CHANNELS, CONTACT_STAT
 import { daysAgo, fmtDate, localDate } from "@/lib/dates";
 import { stageInfo } from "@/lib/deals";
 import { usd } from "@/lib/shows";
+import { soles } from "@/lib/services";
 import { companySummary } from "@/lib/company-summary";
 import { Badge, Card, Empty, STATUS_TONE } from "@/components/ui";
 import { AddPersonButton } from "@/components/add-person-button";
@@ -54,7 +55,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
   // Sales card opens on this year so far (vs the same days last year); other periods load from the card.
   const salesToday = localDate();
   const salesStart = salesRange(salesToday.slice(0, 4), salesToday);
-  const [s, { data: former }, { data: master }, { data: seats }, { data: distributors }, { data: buyers }, files, orders, sales] = await Promise.all([
+  const [s, { data: former }, { data: master }, { data: seats }, { data: distributors }, { data: buyers }, files, orders, sales, { data: buys }] = await Promise.all([
     companySummary(supabase, id, { activities: 15 }),
     supabase.from("contact_employments").select("contact_id, title, end_date, contacts(full_name)").eq("company_id", id).not("end_date", "is", null),
     supabase.from("companies").select("customer_code, price_list, notes, custom, wholesaler_id, owner_id, tier").eq("id", id).maybeSingle(),
@@ -68,6 +69,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
     loadOrders(supabase, id),
     // Everything they bought, added up in the database from all invoices (joe, 15 Dec): small answer even for ALDI.
     loadAccountSales(supabase, id, salesStart),
+    // Tudela: sales from the Ventas file that belong to this company.
+    supabase.from("purchases").select("id, purchased_on, items, total, status").eq("company_id", id).order("purchased_on", { ascending: false }).limit(200),
   ]);
   if (!s) notFound();
   const hints = await activityExtrasHints(supabase, s.recent.map((a) => a.id), files);
@@ -221,6 +224,19 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
               </ul>
             )}
           </Card>
+
+          {(buys ?? []).length > 0 && (
+            <Card title={`Compras (${buys!.length}) · ${soles(buys!.filter((b) => b.status === "done").reduce((t, b) => t + Number(b.total ?? 0), 0))}`}>
+              <ul className="divide-y divide-stone-100 text-sm">
+                {buys!.slice(0, 30).map((b) => (
+                  <li key={b.id} className="flex justify-between gap-3 py-1.5">
+                    <span className="truncate">{fmtDate(b.purchased_on, lang)} · {b.items}</span>
+                    <span className="shrink-0 tabular-nums">{soles(Number(b.total ?? 0))}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
 
           <Card title={L("Sales: what they buy in total", "Ventas: qué compran en total")}>
             <SalesCard companyId={s.id} account={s.name} initial={sales.data} initialRange={salesStart.key} ready={sales.ready} today={salesToday} lang={lang === "it" ? "it" : "en"} />

@@ -6,6 +6,8 @@ import { loadDataHealth, isMine, type HealthRow } from "@/lib/data-health.server
 import { countIssues, ISSUE_ORDER, ISSUE_TEXT, type IssueKey } from "@/lib/data-health";
 import { Badge, Card, Empty } from "@/components/ui";
 import { ClearFilters } from "@/components/clear-filters";
+import { SMALL_TEAM } from "@/lib/business";
+import { MergeButton } from "./merge-button";
 
 export const dynamic = "force-dynamic";
 const PAGE = 50;
@@ -21,7 +23,7 @@ export default async function DataHealthPage({ searchParams }: { searchParams: P
   const { rows, found } = await loadDataHealth(terr);
 
   // Whose records: reps start on their own, managers on the whole team; either can switch.
-  const who = sp.who ?? (supervisor ? "team" : "me");
+  const who = sp.who ?? (supervisor || SMALL_TEAM ? "team" : "me");
   const inScope = (r: HealthRow) =>
     who === "team" ? true : who === "me" ? isMine(r, me.id) : who === "none" ? !r.rep : r.rep === who;
   const scoped = rows.filter(inScope);
@@ -49,7 +51,7 @@ export default async function DataHealthPage({ searchParams }: { searchParams: P
     return s ? `/data-health?${s}` : "/data-health";
   };
   const reps = [...terr.repIds].map((id) => ({ id, name: terr.names.get(id) ?? "" })).sort((a, b) => a.name.localeCompare(b.name));
-  const whoOptions = [
+  const whoOptions = SMALL_TEAM ? [] : [
     { key: "me", label: L("Mine", "Míos") },
     { key: "team", label: L("Whole team", "Todo el equipo") },
     ...(supervisor ? reps.map((r) => ({ key: r.id, label: r.name.split(" ")[0] })) : []),
@@ -106,8 +108,9 @@ export default async function DataHealthPage({ searchParams }: { searchParams: P
                     <div className="mt-1 flex flex-wrap gap-1">
                       {e.issues.map((k) => <Badge key={k} tone={TONE[k] ?? "neutral"} title={lang === "it" ? ISSUE_TEXT[k].fixIt : ISSUE_TEXT[k].fixEn}>{lang === "it" ? ISSUE_TEXT[k].it : ISSUE_TEXT[k].en}</Badge>)}
                     </div>
-                    {e.twin && <p className="mt-1 text-xs text-stone-700">{L("Same as", "Igual a")} <Link href={`/contacts/${e.twin.id}`} className="text-brand-700 hover:underline">{e.twin.name || "?"}</Link> <span className="text-muted">({e.twin.why})</span></p>}
+                    {e.twin && <p className="mt-1 text-xs text-stone-700">{L("Same as", "Igual a")} <Link href={`/contacts/${e.twin.id}`} className="text-brand-700 hover:underline">{e.twin.name || "?"}</Link> <span className="text-muted">({e.twin.why.replace("name", L("name", "nombre")).replace("company", L("company", "empresa")).replace("email", L("email", "correo")).replace("phone", L("phone", "teléfono"))})</span></p>}
                   </div>
+                  {e.twin && isManager(me) && <MergeButton a={r.id} b={e.twin.id} />}
                   <Link href={`/contacts/${r.id}`} className="shrink-0 rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700">{L("Fix", "Corregir")}</Link>
                 </li>
               );

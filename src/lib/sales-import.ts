@@ -136,6 +136,12 @@ const LIMA = new Set(["ancon", "ate", "barranco", "brena", "carabayllo", "chacla
   "rimac", "san bartolo", "san borja", "san isidro", "san juan de lurigancho", "sjl", "san juan de miraflores", "sjm", "san luis", "san martin de porres", "smp", "san miguel", "santa anita",
   "santa maria del mar", "santa rosa", "surco", "santiago de surco", "surquillo", "villa el salvador", "villa maria del triunfo", "cercado de lima", "lima", "asia", "canete", "huaral", "huacho"]);
 const CALLAO = new Set(["callao", "bellavista", "la perla", "la punta", "carmen de la legua", "ventanilla", "mi peru"]);
+/** Cities and beaches outside Lima that customers write instead of the department. */
+const CITY_DEPT: Record<string, string> = {
+  trujillo: "LL", huanchaco: "LL", chicama: "LL", paita: "PI", talara: "PI", organos: "PI", mancora: "PI", "los organos": "PI", vichayito: "PI", lobitos: "PI",
+  chiclayo: "LB", pimentel: "LB", paracas: "IC", pisco: "IC", huacachina: "IC", iquitos: "LO", chachapoyas: "AM", huaraz: "AN", chimbote: "AN",
+  huanchaquito: "LL", tumbes: "TU", "punta sal": "TU", zorritos: "TU", cusco: "CU", puno: "PU", tacna: "TA", ilo: "MO", tarapoto: "SM", pucallpa: "UC", huancayo: "JU",
+};
 export function deptOf(city: string, dept = ""): string {
   const d = parseDept(dept);
   if (d) return d;
@@ -143,7 +149,7 @@ export function deptOf(city: string, dept = ""): string {
   if (!c) return "";
   if (LIMA.has(c)) return "LI";
   if (CALLAO.has(c)) return "CL";
-  return parseDept(c);
+  return CITY_DEPT[c] ?? parseDept(c);
 }
 
 /** "Concretado", "Pendiente Envío", "Querian comprar"... → status code. Empty = done (a sale). */

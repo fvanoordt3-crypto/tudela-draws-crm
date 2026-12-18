@@ -4,6 +4,9 @@ import { repColor, statesOf, teamReps } from "@/lib/territories";
 import { placeContacts, type MapCompany, type MapContact } from "@/lib/territory-map";
 import { TerritoryMap } from "./territory-map";
 import { MapTabs } from "@/components/map-tabs";
+import { Card } from "@/components/ui";
+import { COUNTRY_NAME, districtOf } from "@/lib/lima-districts";
+import { DistrictMap, type Abroad, type DistrictPoint } from "./district-map";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +26,34 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
     supabase.from("contacts").select("id, full_name, company_name, company_id, status, city, province, owner_id").is("deleted_at", null).limit(50000),
     supabase.from("companies").select("id, name, city, province, account_type, owner_id").is("deleted_at", null).limit(50000),
   ]);
+  // Lima by district (Tudela sells mostly in Lima), the rest of Peru by city, and sales abroad by country.
+  const { data: places } = await supabase.from("contacts").select("id, full_name, status, city, province, custom").is("deleted_at", null).limit(50000);
+  const byDistrict = new Map<string, DistrictPoint>();
+  const other = new Map<string, number>();
+  const abroadBy = new Map<string, Abroad>();
+  for (const c of places ?? []) {
+    const extra = (c.custom ?? {}) as { district?: string; country?: string };
+    const person = { id: c.id as string, name: (c.full_name as string) ?? "—" };
+    if (extra.country) {
+      const country = COUNTRY_NAME[extra.country] ?? extra.country;
+      const a = abroadBy.get(country) ?? { country, people: [] };
+      a.people.push({ ...person, place: c.city ?? "" });
+      abroadBy.set(country, a);
+      continue;
+    }
+    const d = districtOf(c.city) ?? districtOf(extra.district);
+    if (d) {
+      const pt = byDistrict.get(d.name) ?? { name: d.name, at: d.at, total: 0, clients: 0, people: [] };
+      pt.total++;
+      if (c.status === "client") pt.clients++;
+      pt.people.push(person);
+      byDistrict.set(d.name, pt);
+    } else if (c.city) {
+      other.set(c.city, (other.get(c.city) ?? 0) + 1);
+    }
+  }
+  const otherPeru = [...other].map(([place, total]) => ({ place, total })).sort((a, b) => b.total - a.total);
+
   const companies = ((cos ?? []) as MapCompany[]).map((c) => ({ ...c, province: c.province ? c.province.trim().toUpperCase() : null }));
   const everyone = placeContacts((rows ?? []) as MapContact[], companies);
   const team = teamReps((people ?? []) as never[], (seats ?? []) as never[]);
@@ -40,6 +71,9 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
   return (
     <>
     <MapTabs active="map" lang={lang} />
+    <Card title="Lima por distrito" className="mb-4">
+      <DistrictMap points={[...byDistrict.values()]} abroad={[...abroadBy.values()]} otherPeru={otherPeru} />
+    </Card>
     <TerritoryMap
       lang={lang === "it" ? "it" : "en"}
       contacts={rep === "all" ? everyone : zone(everyone, rep)}
