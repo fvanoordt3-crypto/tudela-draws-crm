@@ -46,7 +46,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
   const [{ data: people }, { data: actsRaw }, { data: contactsRaw }, { data: showsRaw }, { data: dealsRaw }] = await Promise.all([
     supabase.from("profiles").select("id, full_name, role, territory").eq("active", true).in("role", ["rep", "manager", "admin"]).order("full_name"),
     supabase.from("activities").select("owner_id, type, outcome, occurred_at, contact_id").neq("type", "note").gte("occurred_at", since).limit(20000),
-    supabase.from("contacts").select("id, owner_id, status, created_at, next_step_at, last_contacted_at, province, trade_show_id").is("deleted_at", null).eq("audience", "business").limit(50000),
+    supabase.from("contacts").select("id, owner_id, status, created_at, next_step_at, last_contacted_at, province, trade_show_id").is("deleted_at", null).limit(50000),
     supabase.from("trade_shows").select("*").is("deleted_at", null).gte("starts_on", addDays(today, -365)).order("starts_on", { ascending: false }),
     // "*" so forecast and deal_type are read where those columns exist.
     supabase.from("deals").select("*").is("deleted_at", null).limit(5000),

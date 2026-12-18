@@ -19,7 +19,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
   const [{ data, error }, { data: companies }, { data: contacts }] = await Promise.all([
     supabase.from("service_projects").select("*, companies(name), contacts(full_name)").is("deleted_at", null).order("due_date", { ascending: true, nullsFirst: false }).limit(500),
     supabase.from("companies").select("id, name").is("deleted_at", null).order("name").limit(1000),
-    supabase.from("contacts").select("id, full_name").is("deleted_at", null).eq("audience", "business").order("full_name").limit(1000),
+    supabase.from("contacts").select("id, full_name").is("deleted_at", null).order("full_name").limit(1000),
   ]);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const rows: ServiceRow[] = ((data ?? []) as any[]).map((r) => ({

@@ -9,7 +9,7 @@ export type HealthRow = HealthContact & { rep: string | null };
 export async function loadDataHealth(terr: Territory): Promise<{ rows: HealthRow[]; found: Map<string, ContactIssues> }> {
   const supabase = await createClient();
   const PAGE = 1000; // the database hands out at most 1,000 rows per request
-  const base = () => supabase.from("contacts").select(HEALTH_COLUMNS, { count: "exact" }).is("deleted_at", null).eq("audience", "business").order("created_at");
+  const base = () => supabase.from("contacts").select(HEALTH_COLUMNS, { count: "exact" }).is("deleted_at", null).order("created_at");
   const first = await base().range(0, PAGE - 1);
   const pages = Math.min(10, Math.ceil((first.count ?? 0) / PAGE));
   const rest = pages > 1 ? await Promise.all(Array.from({ length: pages - 1 }, (_, i) => base().range((i + 1) * PAGE, (i + 2) * PAGE - 1))) : [];

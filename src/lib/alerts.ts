@@ -46,19 +46,19 @@ const daysSince = (iso: string | null | undefined, today: string) => (iso ? Math
 export async function alertsFor(supabase: Supa, ownerId: string, tz?: string): Promise<AlertItem[]> {
   const today = localDate(new Date(), tz);
   const [overdue, deals, orders, samples, quiet, hot, bounced, jobs, cards, dueToday, dueTasks, noStep] = await Promise.all([
-    supabase.from("contacts").select("id, full_name, company_name, next_step, next_step_at").eq("owner_id", ownerId).is("deleted_at", null).eq("audience", "business").lt("next_step_at", today).order("next_step_at").limit(100),
+    supabase.from("contacts").select("id, full_name, company_name, next_step, next_step_at").eq("owner_id", ownerId).is("deleted_at", null).lt("next_step_at", today).order("next_step_at").limit(100),
     supabase.from("deals").select("id, name, kind, stage, value, expected_close, next_step, next_step_at, stage_changed_at, closed_at, created_at, owner_id, company_id, contact_id").eq("owner_id", ownerId).is("deleted_at", null).not("stage", "in", "(won,lost)").limit(300),
     supabase.from("activities").select("occurred_at, contact_id, contacts!inner(full_name, company_name, owner_id)").eq("outcome", "order").eq("contacts.owner_id", ownerId).gte("occurred_at", addDays(today, -365)).limit(3000),
     supabase.from("activities").select("occurred_at, body, contact_id, contacts!inner(full_name, company_name, last_contacted_at, owner_id)").eq("type", "sample").eq("contacts.owner_id", ownerId).gte("occurred_at", addDays(today, -45)).lte("occurred_at", addDays(today, -7)).limit(200),
     // Keep-in-touch: fetched with the shortest rhythm, then checked against the company's tier below.
-    supabase.from("contacts").select("id, full_name, company_name, last_contacted_at, companies!contacts_company_id_fkey(tier)").eq("owner_id", ownerId).is("deleted_at", null).eq("audience", "business").eq("status", "client").or(`last_contacted_at.lt.${addDays(today, -MIN_RHYTHM_DAYS)},last_contacted_at.is.null`).limit(300),
-    supabase.from("contacts").select("id, full_name, company_name").eq("owner_id", ownerId).is("deleted_at", null).eq("audience", "business").in("relationship", ["hot", "champion"]).is("next_step_at", null).not("status", "in", "(not_interested,former_client)").limit(50),
-    supabase.from("contacts").select("id, full_name, company_name").eq("owner_id", ownerId).is("deleted_at", null).eq("audience", "business").in("email_status", ["bounced", "invalid"]).limit(50),
+    supabase.from("contacts").select("id, full_name, company_name, last_contacted_at, companies!contacts_company_id_fkey(tier)").eq("owner_id", ownerId).is("deleted_at", null).eq("status", "client").or(`last_contacted_at.lt.${addDays(today, -MIN_RHYTHM_DAYS)},last_contacted_at.is.null`).limit(300),
+    supabase.from("contacts").select("id, full_name, company_name").eq("owner_id", ownerId).is("deleted_at", null).in("relationship", ["hot", "champion"]).is("next_step_at", null).not("status", "in", "(not_interested,former_client)").limit(50),
+    supabase.from("contacts").select("id, full_name, company_name").eq("owner_id", ownerId).is("deleted_at", null).in("email_status", ["bounced", "invalid"]).limit(50),
     supabase.from("job_change_alerts").select("id, contact_id, detail, contacts!inner(full_name, owner_id)").eq("status", "open").eq("contacts.owner_id", ownerId).limit(50),
-    supabase.from("contacts").select("id, full_name, company_name, custom").eq("owner_id", ownerId).is("deleted_at", null).eq("audience", "business").contains("tags", ["check-card"]).limit(50),
-    supabase.from("contacts").select("id, full_name, company_name, next_step").eq("owner_id", ownerId).is("deleted_at", null).eq("audience", "business").eq("next_step_at", today).limit(100),
+    supabase.from("contacts").select("id, full_name, company_name, custom").eq("owner_id", ownerId).is("deleted_at", null).contains("tags", ["check-card"]).limit(50),
+    supabase.from("contacts").select("id, full_name, company_name, next_step").eq("owner_id", ownerId).is("deleted_at", null).eq("next_step_at", today).limit(100),
     supabase.from("tasks").select("id, title, due_at, contact_id, company_id, contacts(full_name, company_name), companies(name)").eq("assignee_id", ownerId).eq("status", "open").lt("due_at", localDayStart(addDays(today, 1), tz)).order("due_at").limit(100),
-    supabase.from("contacts").select("id, full_name, company_name").eq("owner_id", ownerId).is("deleted_at", null).eq("audience", "business").is("next_step_at", null).not("status", "in", "(not_interested,former_client)").limit(200),
+    supabase.from("contacts").select("id, full_name, company_name").eq("owner_id", ownerId).is("deleted_at", null).is("next_step_at", null).not("status", "in", "(not_interested,former_client)").limit(200),
   ]);
   const out: AlertItem[] = [];
   const who = (n: string, c: string | null) => (c ? `${n} · ${c}` : n);

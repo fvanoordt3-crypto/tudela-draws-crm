@@ -16,7 +16,7 @@ export default async function TerritoriesPage() {
     supabase.from("profiles").select("id, full_name, territory, role").eq("active", true).neq("role", "viewer").order("full_name"),
     supabase.from("companies").select("id, city, province").is("deleted_at", null).limit(50000),
     // Same contacts as the map: business contacts, counted in their company's state.
-    supabase.from("contacts").select("id, full_name, company_name, company_id, status, city, province, owner_id").is("deleted_at", null).eq("audience", "business").limit(50000),
+    supabase.from("contacts").select("id, full_name, company_name, company_id, status, city, province, owner_id").is("deleted_at", null).limit(50000),
     supabase.from("sales_seats").select("key, display_name, territory, profile_id").order("display_name"),
   ]);
   // Only reps get states: admins and managers oversee and have nothing assigned. Sales team members
