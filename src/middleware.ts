@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/auth", "/join", "/unsubscribe", "/api/unsubscribe", "/book"];
+const PUBLIC_PATHS = ["/login", "/auth", "/join", "/unsubscribe", "/api/unsubscribe", "/book", "/tienda", "/pedido/"];
 // Quick sign-in: a device with Face ID / fingerprint turned on opens through /unlock.
 const DEVICE_COOKIE = "mc_device";
 const UNLOCK_COOKIE = "mc_unlock";
