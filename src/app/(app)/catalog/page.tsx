@@ -22,7 +22,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
     .sort((a, b) => Number(b.mine) - Number(a.mine) || a.name.localeCompare(b.name));
   // Links valid for 12 hours, so a rep can keep the page open all day on the road.
   // Paths starting with "/" are files shipped with the app (catalog PDFs, product photos); the rest live in private storage.
-  const shipped = (p: string) => p.startsWith("/");
+  const shipped = (p: string) => p.startsWith("/") || p.startsWith("https://"); // "https://" = a link (e.g. the catalog on Google Drive)
   const paths = (files ?? []).map((f) => f.path).filter((p) => !shipped(p));
   // Product photos live in the same private bucket.
   const photoPaths = ((products ?? []).map((p) => p.image_path).filter(Boolean) as string[]).filter((p) => !shipped(p));

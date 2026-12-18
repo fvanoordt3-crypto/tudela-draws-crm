@@ -1,16 +1,16 @@
 import type { PickOption } from "@/lib/picklists";
 
 /**
- * Services pipeline (murals, brand collabs, art licensing, commissions).
+ * Proyectos pipeline (Franco, 18 Dec): brand collabs, murals, art licensing, commissions and service requests.
  * To rename a stage, change "it" (Spanish) here. To add one, also add its value
- * to the check constraint in supabase/migrations/20270203000000_tudela_services_loyalty.sql.
+ * to the check constraint in supabase/migrations/20270208000000_tudela_projects.sql.
  */
 export const SERVICE_STAGES: (PickOption & { hint: string })[] = [
-  { value: "brief", it: "Brief", en: "Brief", hint: "Qué quiere el cliente, medidas, fechas" },
-  { value: "proposal", it: "Propuesta", en: "Proposal", hint: "Boceto y precio enviados" },
-  { value: "deposit", it: "Adelanto", en: "Deposit", hint: "Aprobado, esperando o recibido el adelanto" },
-  { value: "production", it: "Producción", en: "Production", hint: "Bruno pintando / produciendo" },
-  { value: "delivered", it: "Entregado", en: "Delivered", hint: "Terminado y cobrado" },
+  { value: "request", it: "Solicitud", en: "Request", hint: "Nos escribieron: qué quieren, medidas, fechas" },
+  { value: "quote", it: "Cotización", en: "Quote", hint: "Propuesta y precio enviados" },
+  { value: "confirmed", it: "Confirmado", en: "Confirmed", hint: "Aprobado, con adelanto; en producción" },
+  { value: "delivered", it: "Entregado", en: "Delivered", hint: "Terminado y entregado, falta cobrar el saldo" },
+  { value: "paid", it: "Cobrado", en: "Paid", hint: "Pagado completo" },
 ];
 export const LOST_STAGE: PickOption = { value: "lost", it: "Perdido", en: "Lost" };
 
@@ -20,6 +20,7 @@ export const SERVICE_KINDS: PickOption[] = [
   { value: "licensing", it: "Licencia de arte", en: "Art licensing" },
   { value: "custom_art", it: "Arte por encargo", en: "Commission" },
   { value: "corporate_gift", it: "Regalos corporativos", en: "Corporate gifts" },
+  { value: "service", it: "Servicio solicitado", en: "Service request" },
   { value: "other", it: "Otro", en: "Other" },
 ];
 

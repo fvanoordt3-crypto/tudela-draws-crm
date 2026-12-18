@@ -58,8 +58,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/deals" className="inline-flex items-center rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium hover:bg-stone-50">{L("B2B deals", "Negocios B2B")}</Link>
-          <Link href="/services" className="inline-flex items-center rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium hover:bg-stone-50">{L("Murals & services", "Murales y servicios")}</Link>
-          <Link href="/collabs" className="inline-flex items-center rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium hover:bg-stone-50">{L("Collaborations", "Colaboraciones")}</Link>
+          <Link href="/services" className="inline-flex items-center rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium hover:bg-stone-50">{L("Projects", "Proyectos")}</Link>
           <a href={`/api/export/companies?${new URLSearchParams(Object.entries(sp).filter(([, v]) => v) as [string, string][])}`} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium hover:bg-stone-50"><Download size={15} /> Excel</a>
           <RoutePlanner ids={rows.slice(0, 60).map((r) => r.id)} kind="company" />
         </div>

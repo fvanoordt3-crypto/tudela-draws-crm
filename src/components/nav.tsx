@@ -4,7 +4,7 @@ import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { Brush, Building2, Heart, MoreHorizontal, Sparkles, Receipt, BookOpen, Handshake, Send, CalendarCheck, LogOut, Map as MapIcon, Presentation, TrendingUp, Upload, Users, UserCog, Settings } from "lucide-react";
+import { Brush, Building2, Heart, MoreHorizontal, Receipt, BookOpen, Handshake, Send, CalendarCheck, LogOut, Map as MapIcon, Presentation, TrendingUp, Upload, Users, UserCog, Settings } from "lucide-react";
 import { signOut } from "@/app/actions/session";
 import type { Dict, Lang } from "@/lib/i18n";
 import { label, ROLES } from "@/lib/picklists";
@@ -75,12 +75,13 @@ export function Nav({ t, lang, name, role, manager }: { t: Dict; lang: Lang; nam
 function menu(t: Dict, lang: Lang, role: string) {
   const es = lang === "it";
   // Maestri-style flat menu (Franco, 18 Dec): the 9 tabs Tudela uses every week, then Configuración.
-  // Other pages are opened from inside these (Fidelización from Ventas, Servicios and Colaboraciones from
+  // Other pages are opened from inside these (Fidelización from Ventas, Negocios B2B from
   // Empresas, Importar from Contactos, Usuarios from Configuración). To show one in the menu, move it to `items`.
   const items = [
     { href: "/", label: es ? "Hoy" : "Today", icon: CalendarCheck, phone: true },
     { href: "/contacts", label: t.contacts, icon: Users, phone: true },
-    { href: "/companies", label: es ? "Empresas" : "Companies", icon: Building2, phone: false, also: ["/deals", "/services", "/collabs"] },
+    { href: "/companies", label: es ? "Empresas" : "Companies", icon: Building2, phone: false, also: ["/deals"] },
+    { href: "/services", label: es ? "Proyectos" : "Projects", icon: Brush, phone: false, also: ["/collabs"] },
     { href: "/map", label: es ? "Mapa" : "Map", icon: MapIcon, phone: false, also: ["/territories", "/near"] },
     { href: "/ventas", label: es ? "Ventas" : "Sales", icon: Receipt, phone: true, also: ["/loyalty"] },
     { href: "/utilidad", label: es ? "Utilidad" : "Profit", icon: TrendingUp, phone: true },
@@ -92,8 +93,6 @@ function menu(t: Dict, lang: Lang, role: string) {
   // Not in the menu: reached from the pages above (and listed on the phone's "Más" page).
   const more = [
     { href: "/loyalty", label: es ? "Fidelización" : "Loyalty", icon: Heart },
-    { href: "/services", label: es ? "Murales y servicios" : "Murals & services", icon: Brush },
-    { href: "/collabs", label: es ? "Colaboraciones" : "Collaborations", icon: Sparkles },
     { href: "/deals", label: es ? "Negocios B2B" : "B2B deals", icon: Handshake },
     ...(role === "viewer" ? [] : [{ href: "/import", label: t.import, icon: Upload }]),
     ...(role === "admin" ? [{ href: "/team", label: es ? "Usuarios" : "Users", icon: UserCog }] : []),

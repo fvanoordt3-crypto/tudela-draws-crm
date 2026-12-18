@@ -197,14 +197,7 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
                 ))}
               </div>
             )}
-            <div className="flex gap-1.5 overflow-x-auto pb-1 text-xs" role="group" aria-label={L("Price list", "Lista de precios")}>
-              <span className="shrink-0 self-center text-muted">{L("Price list", "Lista de precios")}</span>
-              {(["", ...PRICE_COLUMNS] as const).map((c) => (
-                <button key={c || "all"} type="button" onClick={() => setPriceView(c)} className={clsx("shrink-0 rounded-full border px-2.5 py-1", priceView === c ? "border-brand-600 bg-brand-50 font-medium text-brand-700" : "border-line bg-white text-stone-700")}>
-                  {c ? L(PRICE_COLUMN_LABEL[c].en, PRICE_COLUMN_LABEL[c].it) : L("All", "Todos")}
-                </button>
-              ))}
-            </div>
+            {/* Tudela uses one public price: the Maestri price-list chips (Mayorista/Tienda) are hidden. */}
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               {([["new", L("New items", "Novedades")], ["promo", L("On promo", "En promoción")]] as const).map(([v, label]) => (
                 <button key={v} type="button" onClick={() => setFlag(flag === v ? "" : v)} className={clsx("shrink-0 rounded-full border px-2.5 py-1", flag === v ? "border-brand-600 bg-brand-50 font-medium text-brand-700" : "border-line bg-white text-stone-700")}>{label}</button>
@@ -266,17 +259,17 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
                           ? <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700">{L("Sold out", "Agotado")}</span>
                           : p.stock <= LOW_STOCK ? <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">{L(`${p.stock} left`, `Quedan ${p.stock}`)}</span> : null)}</p>
                         <p className="truncate text-xs text-muted">{[p.sku, L(BRAND_LABEL[brandLineOf(p)].en, BRAND_LABEL[brandLineOf(p)].it), p.pack_size].filter(Boolean).join(" · ")}</p>
-                        {(p.status === "new" || p.promo || sheets.has(p.id) || hasSpec(p)) && (
+                        {(p.status === "new" || p.promo) && (
                           <p className="mt-0.5 flex flex-wrap gap-1 text-[11px]">
                             {p.status === "new" && <span className="rounded bg-sky-50 px-1.5 text-sky-800">{L("New", "Nuevo")}</span>}
-                            {(sheets.has(p.id) || hasSpec(p)) && <span className="rounded bg-stone-100 px-1.5 text-stone-700">{L("Spec sheet", "Ficha técnica")}</span>}
+                            
                             {p.promo && <span className="rounded bg-emerald-50 px-1.5 text-emerald-800">{promoText(p)}</span>}
                           </p>
                         )}
                       </div>
                       <div className="text-right">
-                        <p className="tabular text-base font-semibold">{usd2(priceValue(p[column]))}</p>
-                        <p className="text-[11px] text-muted">{L(SHORT[column].en, SHORT[column].it)}{` / ${unitFor(p)}`}</p>
+                        <p className="tabular text-base font-semibold">{usd2(priceView ? priceValue(p[column]) : p.retail_price ?? priceValue(p.price))}</p>
+                        <p className="text-[11px] text-muted">{priceView ? L(SHORT[column].en, SHORT[column].it) : L("Price", "Precio")}{` / ${unitFor(p)}`}</p>
                       </div>
                       {!picking && <ChevronDown size={16} className={clsx("shrink-0 text-stone-400 transition", isOpen && "rotate-180")} />}
                     </button>
@@ -293,30 +286,21 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
                             <span className="tabular text-base font-semibold">{usd2(priceValue(p[priceView]))}</span>
                             {priceValue(p[priceView]) != null && <span className="text-xs text-muted"> / {unitFor(p)}</span>}
                           </p>
-                        ) : (
-                          <PriceGrid p={p} L={L} highlight={customer ? rule?.column ?? null : null} />
-                        )}
+                        ) : null}
                         <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-4">
-                          {p.retail_price != null && <Info label={L("Suggested shelf price", "Precio de venta al público")} value={usd2(p.retail_price)} />}
+                          {p.retail_price != null && <Info label={L("Price", "Precio")} value={usd2(p.retail_price)} />}
                           {p.unit_cost != null && <Info label={L("Production cost", "Costo de producción")} value={usd2(p.unit_cost)} />}
                           {p.unit_cost != null && p.retail_price != null && <Info label={L("Profit per unit", "Utilidad por unidad")} value={usd2(p.retail_price - p.unit_cost)} />}
                           {p.stock != null && <Info label={L("In stock", "En stock")} value={String(p.stock)} />}
                           {p.stock != null && p.stock <= 0 && p.sold_out_message && <Info label={L("Sold-out message", "Mensaje de agotado")} value={p.sold_out_message} />}
                           <Info label={L("Item #", "Código")} value={p.sku} />
-                          <Info label={L("Unit weight", "Peso unitario")} value={p.unit_weight ?? null} />
-                          <Info label={L("Units / case", "Unidades / caja")} value={p.units_per_case != null ? String(p.units_per_case) : null} />
-                          <Info label={L("Cases / pallet", "Cajas / pallet")} value={p.cases_per_pallet != null ? String(p.cases_per_pallet) : null} />
-                          <Info label={L("Case weight", "Peso de la caja")} value={p.case_net_lb != null ? `${Number(p.case_net_lb)} lb` : null} />
-                          <Info label={L("Design", "Diseño")} value={p.brand ?? null} />
+                          {p.brand && <Info label={L("Design", "Diseño")} value={p.brand} />}
                           <Info label={L("Product type", "Tipo de producto")} value={L(BRAND_LABEL[brandLineOf(p)].en, BRAND_LABEL[brandLineOf(p)].it)} />
-                          <Info label={L("Origin", "Origen")} value={p.origin ?? null} />
-                          <Info label={L("Status", "Estado")} value={p.status ? L(STATUS[p.status].en, STATUS[p.status].it) : null} />
-                          {!p.unit_weight && <Info label={L("Variant", "Variante")} value={p.pack_size} />}
+                          {p.pack_size && <Info label={L("Packs", "Packs")} value={p.pack_size} />}
                         </dl>
                         {p.promo && <p className="text-xs font-medium text-emerald-800">{promoText(p)}</p>}
                         {p.description && <p className="text-stone-700">{p.description}</p>}
                         {p.notes && <p className="text-xs text-muted">{p.notes}</p>}
-                        <SpecSheetRow product={p} sheet={sheets.get(p.id)?.[0] ?? null} manager={manager} lang={lang} />
                         {admin && (
                           <div className="flex gap-2 pt-1">
                             <Button size="sm" variant="secondary" onClick={() => setEditing(p)}><Pencil size={13} /> {L("Edit", "Editar")}</Button>
@@ -350,7 +334,7 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
         </>
       ) : (
         <>
-          {manager && <SpecCoverage products={products} files={files} sheets={sheets} lang={lang} />}
+          {/* Tudela doesn't use spec sheets: SpecCoverage is off. */}
           <FileList files={files} manager={manager} lang={lang} />
         </>
       )}
@@ -444,32 +428,31 @@ function ProductForm({ product: p, lang, onClose }: { product: Product | null; l
         className="grid grid-cols-2 gap-3"
       >
         <label className="col-span-2"><Label>{L("Product name", "Nombre del producto")}</Label><Input name="name" defaultValue={p?.name ?? ""} required autoFocus /></label>
-        <label><Label>SKU</Label><Input name="sku" defaultValue={p?.sku ?? ""} /></label>
-        <label><Label>{L("Category", "Categoría")}</Label><Input name="category" defaultValue={p?.category ?? ""} placeholder="Toallas" /></label>
+        <label><Label hint={L("e.g. TOA-GP-01", "ej. TOA-GP-01")}>{L("Item #", "Código")}</Label><Input name="sku" defaultValue={p?.sku ?? ""} /></label>
+        <label><Label>{L("Product type", "Tipo de producto")}</Label><Input name="category" defaultValue={p?.category ?? ""} placeholder="Toallas" /></label>
         <label><Label hint={L("optional", "opcional")}>{L("Design", "Diseño")}</Label><Input name="brand" defaultValue={p?.brand ?? ""} placeholder="Golden Panic" /></label>
-        <label><Label>{L("Distributor FOB $ (they pick up)", "Mayorista recojo S/")}</Label><Input name="price" inputMode="decimal" defaultValue={p?.price ?? ""} /></label>
-        <label><Label>{L("Distributor delivered $", "Mayorista delivery S/")}</Label><Input name="dist_delivered" inputMode="decimal" defaultValue={p?.dist_delivered ?? ""} /></label>
-        <label><Label>{L("Retail FOB $ (they pick up)", "Tienda recojo S/")}</Label><Input name="retail_fob" inputMode="decimal" defaultValue={p?.retail_fob ?? ""} /></label>
-        <label><Label>{L("Retail delivered $", "Tienda delivery S/")}</Label><Input name="retail_delivered" inputMode="decimal" defaultValue={p?.retail_delivered ?? ""} /></label>
-        <label><Label hint={L("optional", "opcional")}>{L("Suggested shelf price $", "Precio al público S/")}</Label><Input name="retail_price" inputMode="decimal" defaultValue={p?.retail_price ?? ""} /></label>
+        <label><Label>{L("Price S/", "Precio S/")}</Label><Input name="retail_price" inputMode="decimal" defaultValue={p?.retail_price ?? p?.price ?? ""} /></label>
+        <label><Label hint={L("optional, for shops", "opcional, para tiendas")}>{L("Wholesale price S/", "Precio mayorista S/")}</Label><Input name="price" inputMode="decimal" defaultValue={p?.price ?? ""} /></label>
         <label><Label hint={L("for profit", "para la utilidad")}>{L("Production cost S/", "Costo de producción S/")}</Label><Input name="unit_cost" inputMode="decimal" defaultValue={p?.unit_cost ?? ""} /></label>
         <label><Label hint={L("empty = not counted", "vacío = no se cuenta")}>{L("Units in stock", "Unidades en stock")}</Label><Input name="stock" inputMode="numeric" defaultValue={p?.stock ?? ""} /></label>
         <label className="col-span-2"><Label hint={L("shown when stock is 0", "se muestra cuando el stock es 0")}>{L("Sold-out message", "Mensaje de agotado")}</Label><Input name="sold_out_message" defaultValue={p?.sold_out_message ?? ""} placeholder="Esta ola ya se fue 🌊 Escríbenos para el próximo drop." /></label>
-        <fieldset className="col-span-2 grid grid-cols-2 gap-3 rounded-xl border border-amber-300 bg-amber-50/60 p-3">
+        <input type="hidden" name="dist_delivered" defaultValue={p?.dist_delivered ?? ""} />
+        <input type="hidden" name="retail_fob" defaultValue={p?.retail_fob ?? ""} />
+        <input type="hidden" name="retail_delivered" defaultValue={p?.retail_delivered ?? ""} />
+        <fieldset className="col-span-2 grid grid-cols-3 gap-3 rounded-xl border border-amber-300 bg-amber-50/60 p-3">
           <legend className="px-1 text-xs font-semibold text-amber-900">{L("Promotion (optional)", "Promoción (opcional)")}</legend>
-          <p className="col-span-2 -mt-1 text-xs text-amber-900">{L("Account Executives can choose this price on a sales order only between these dates. Leave a price empty if that price list has no promotion.", "Los vendedores pueden elegir este precio en un pedido solo entre estas fechas. Deja vacío un precio si esa lista no tiene promoción.")}</p>
-          <label><Label>{L("Promo distributor FOB $", "Promo mayorista recojo S/")}</Label><Input name="promo_price" inputMode="decimal" defaultValue={p?.promo_price ?? ""} /></label>
-          <label><Label>{L("Promo distributor delivered $", "Promo mayorista delivery S/")}</Label><Input name="promo_dist_delivered" inputMode="decimal" defaultValue={p?.promo_dist_delivered ?? ""} /></label>
-          <label><Label>{L("Promo retail FOB $", "Promo tienda recojo S/")}</Label><Input name="promo_retail_fob" inputMode="decimal" defaultValue={p?.promo_retail_fob ?? ""} /></label>
-          <label><Label>{L("Promo retail delivered $", "Promo tienda delivery S/")}</Label><Input name="promo_retail_delivered" inputMode="decimal" defaultValue={p?.promo_retail_delivered ?? ""} /></label>
+          <label><Label>{L("Promo price S/", "Precio promo S/")}</Label><Input name="promo_price" inputMode="decimal" defaultValue={p?.promo_price ?? ""} /></label>
           <label><Label>{L("Starts", "Inicio")}</Label><DateInput name="promo_start" defaultValue={p?.promo_start ?? ""} lang={lang} /></label>
           <label><Label>{L("Ends", "Fin")}</Label><DateInput name="promo_end" defaultValue={p?.promo_end ?? ""} lang={lang} /></label>
+          <input type="hidden" name="promo_dist_delivered" defaultValue={p?.promo_dist_delivered ?? ""} />
+          <input type="hidden" name="promo_retail_fob" defaultValue={p?.promo_retail_fob ?? ""} />
+          <input type="hidden" name="promo_retail_delivered" defaultValue={p?.promo_retail_delivered ?? ""} />
         </fieldset>
         <label><Label hint={L("optional", "opcional")}>{L("Variant", "Variante")}</Label><Input name="pack_size" defaultValue={p?.pack_size ?? ""} placeholder={L("Plush, 160 x 90 cm", "Felpa, 160 x 90 cm")} /></label>
         <label><Label>{L("Priced per", "Precio por")}</Label><Input name="unit" defaultValue={p?.unit ?? ""} placeholder={L("unit", "unidad")} /></label>
         <PhotoPicker lang={lang} current={p?.image_url ?? null} onPick={setPhoto} />
         <label className="col-span-2"><Label hint={L("optional", "opcional")}>{L("Description", "Descripción")}</Label><Textarea name="description" rows={2} defaultValue={p?.description ?? ""} /></label>
-        <label className="col-span-2"><Label hint={L("optional", "opcional")}>{L("Notes for AEs", "Notas para vendedores")}</Label><Input name="notes" defaultValue={p?.notes ?? ""} /></label>
+        <label className="col-span-2"><Label hint={L("optional", "opcional")}>{L("Notes", "Notas")}</Label><Input name="notes" defaultValue={p?.notes ?? ""} /></label>
         {err && <p className="col-span-2 text-sm text-red-700">{err}</p>}
         <div className="col-span-2 flex justify-end gap-2">
           <Button type="button" variant="secondary" onClick={onClose}>{L("Cancel", "Cancelar")}</Button>

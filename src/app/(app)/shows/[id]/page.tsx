@@ -1,3 +1,4 @@
+import { FairSales } from "./fair-sales";
 import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, BookOpen, Camera, Check, Download, QrCode } from "lucide-react";
@@ -96,7 +97,7 @@ export default async function ShowPage({ params, searchParams }: { params: Promi
   // Tudela: who organizes / takes part, and what was sold at the event (sales linked to it, or sold at a fair on those days).
   const [{ data: linked }, { data: fairSales }] = await Promise.all([
     supabase.from("event_contacts").select("role, contacts(id, full_name)").eq("trade_show_id", id),
-    supabase.from("purchases").select("total, cost").eq("status", "done").or(`trade_show_id.eq.${id},and(channel.eq.popup,purchased_on.gte.${s.starts_on},purchased_on.lte.${showEnd})`).limit(2000),
+    supabase.from("purchases").select("id, purchased_on, items, total, cost, contact_id, company_id, contacts(full_name), companies(name)").eq("status", "done").or(`trade_show_id.eq.${id},and(channel.eq.popup,purchased_on.gte.${s.starts_on},purchased_on.lte.${showEnd})`).limit(2000),
   ]);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const eventPeople = ((linked ?? []) as any[]).filter((l) => l.contacts).map((l) => ({ id: l.contacts.id as string, name: l.contacts.full_name as string, role: l.role as EventRole }));
@@ -169,6 +170,10 @@ export default async function ShowPage({ params, searchParams }: { params: Promi
         </div>
       )}
       <EventPeople showId={s.id} people={eventPeople} canEdit={canWrite(me)} />
+      <FairSales showId={s.id} canEdit={canWrite(me)} sales={((fairSales ?? []) as any[]).map((x) => ({ // eslint-disable-line @typescript-eslint/no-explicit-any
+        id: x.id, purchased_on: x.purchased_on, items: x.items, total: x.total == null ? null : Number(x.total), contact_id: x.contact_id, company_id: x.company_id,
+        buyer: (Array.isArray(x.contacts) ? x.contacts[0] : x.contacts)?.full_name ?? (Array.isArray(x.companies) ? x.companies[0] : x.companies)?.name ?? null,
+      }))} />
       <p className="text-xs text-muted">{L(
         "A show is more than new leads: Clients seen counts client accounts met there (people captured at the show, plus meetings and visits the team logged with clients on show days).",
         "Una feria no son solo leads nuevos: Clientes vistos cuenta las cuentas de clientes que viste ahí (personas registradas en la feria, más reuniones y visitas registradas con clientes en los días de la feria).")}</p>
