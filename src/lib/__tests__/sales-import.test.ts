@@ -44,3 +44,13 @@ describe("sales import", () => {
     expect(r.issues.some((i) => i.row === 3 && /sin fecha/.test(i.text))).toBe(true);
   });
 });
+
+describe("deptOf: cities outside Lima", () => {
+  it("knows the beach towns and cities customers write", async () => {
+    const { deptOf } = await import("../sales-import");
+    expect(deptOf("Trujillo")).toBe("LL");
+    expect(deptOf("Máncora")).toBe("PI");
+    expect(deptOf("Punta Hermosa")).toBe("LI");
+    expect(deptOf("Berlin")).toBe("");
+  });
+});

@@ -23,7 +23,7 @@ export type IssueKey =
 export const ISSUE_ORDER: IssueKey[] = ["duplicate", "card_check", "unreachable", "bad_email", "bad_phone", "name", "no_company", "no_state", "no_status", "no_next_step", "never_contacted"];
 
 export const ISSUE_TEXT: Record<IssueKey, { en: string; it: string; fixEn: string; fixIt: string }> = {
-  duplicate: { en: "Possible duplicate", it: "Posible duplicado", fixEn: "Same person entered twice. Keep one, archive the other.", fixIt: "La misma persona ingresada dos veces. Quédate con una, archiva la otra." },
+  duplicate: { en: "Possible duplicate", it: "Posible duplicado", fixEn: "Same person entered twice. Keep one, archive the other.", fixIt: "La misma persona ingresada dos veces. Toca Combinar: los datos de ambas se juntan en una." },
   card_check: { en: "Card scan to check", it: "Tarjeta por revisar", fixEn: "Read from a business card. Check the details and tap Looks right.", fixIt: "Leído de una tarjeta. Revisa los datos y toca Está bien." },
   unreachable: { en: "No way to reach", it: "Sin datos de contacto", fixEn: "No working email or phone. Add one.", fixIt: "Ningún correo o teléfono válido. Agrega uno." },
   bad_email: { en: "Email wrong or bouncing", it: "Correo errado o rebotado", fixEn: "The email has a typo or bounced. Correct it.", fixIt: "El correo tiene un error o rebotó. Corrígelo." },
@@ -31,7 +31,7 @@ export const ISSUE_TEXT: Record<IssueKey, { en: string; it: string; fixEn: strin
   name: { en: "Name incomplete", it: "Nombre incompleto", fixEn: "First or last name missing, or typed oddly.", fixIt: "Falta nombre o apellido, o está escrito de forma extraña." },
   no_company: { en: "No company", it: "Sin empresa", fixEn: "Link the person to their company.", fixIt: "Si es cliente empresa, vincula la persona a su empresa." },
   no_state: { en: "No state, no AE", it: "Sin departamento, sin vendedor", fixEn: "Without a state no Account Executive gets this person. Add the state.", fixIt: "Sin departamento ningún vendedor lo recibe. Agrega el departamento." },
-  no_status: { en: "No status", it: "Sin departamento", fixEn: "Pick prospect, lead or client.", fixIt: "Elige prospecto, lead o cliente." },
+  no_status: { en: "No status", it: "Sin estado", fixEn: "Pick prospect, lead or client.", fixIt: "Elige prospecto, lead o cliente." },
   no_next_step: { en: "No next step", it: "Sin próximo paso", fixEn: "Active person with nothing planned. Set a next step.", fixIt: "Persona activa sin nada programado. Pon un próximo paso." },
   never_contacted: { en: "Never contacted", it: "Nunca contactado", fixEn: "Added over 2 weeks ago, no call, visit or email logged.", fixIt: "Agregado hace más de 2 semanas, ninguna actividad registrada." },
 };
@@ -58,6 +58,7 @@ export interface HealthContact {
   do_not_contact?: boolean | null;
   custom?: Record<string, unknown> | null;
   companyProvince?: string | null;
+  audience?: string | null;
 }
 
 export interface ContactIssues {
@@ -104,10 +105,16 @@ export function findIssues(all: HealthContact[], today = new Date()): Map<string
     if (phones.some((p) => !normalizePhone(p).ok)) add(c.id, "bad_phone");
     if (!emailOk && !phoneOk) add(c.id, "unreachable");
     if ((c.tags ?? []).includes("check-card")) add(c.id, "card_check");
+    if (!c.status) add(c.id, "no_status");
+    // Tudela: a consumer (someone who bought a towel) needs a name and a way to reach them, nothing more.
+    // No company, sales rep, next step or first name only is normal for them, so it is not flagged.
+    if (c.audience === "consumer") {
+      if (!(c.first_name ?? "").trim() || /[@\d]/.test(`${c.first_name ?? ""} ${c.last_name ?? ""}`)) add(c.id, "name");
+      continue;
+    }
     if (badName(c)) add(c.id, "name");
     if (!c.company_id && !(c.company_name ?? "").trim()) add(c.id, "no_company");
     if (!isForeign(c) && !c.province && !c.companyProvince) add(c.id, "no_state");
-    if (!c.status) add(c.id, "no_status");
     if (c.status && ACTIVE.has(c.status) && !c.next_step_at && !c.do_not_contact) add(c.id, "no_next_step");
     if (!c.last_contacted_at && c.created_at < neverCutoff && c.status !== "not_interested") add(c.id, "never_contacted");
   }

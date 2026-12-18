@@ -38,6 +38,12 @@ Cada venta se une al cliente por celular, correo, Instagram, DNI o nombre; si no
 
 El Excel del cliente (hoja "BD CLIENTES") se reconoce solo: Status, Origen (anuncio IG, IG orgánico, WhatsApp referidos…), Tipo de producto, Diseño, EGRESO × CANTIDAD como costo, DNI, distrito → departamento. Antes de guardar se muestran las filas raras (sin fecha, celular raro, venta sin costo). Para enseñarle un título de columna nuevo: `HEADERS` en `src/lib/sales-import.ts`.
 
+**Feria, empresa o persona.** Cada comprador del Excel se clasifica solo (`public.buyer_kind` en `supabase/migrations/20270207000000_tudela_buyers_merge.sql`): si el nombre dice feria, bazar, expo o festival, o se vendió "en feria" sin datos de una persona, la venta va a esa **Feria**; si es una tienda, hotel o marca (o empieza como una empresa que ya existe), va a esa **Empresa**; si no, es un **Contacto**. Para enseñarle una palabra nueva, edita esa función.
+
+**Duplicados.** En Calidad de datos, el botón **Combinar** junta dos fichas en una: se queda la más antigua, se completan los campos vacíos con los de la otra y se mueven sus compras, notas y tareas (`public.merge_contacts`).
+
+**Mapa.** Arriba, Lima por distrito (`src/lib/lima-districts.ts` tiene las coordenadas; agrega distritos ahí). Las ventas fuera del Perú salen en "Fuera del Perú" por país (`public.country_of`).
+
 Las órdenes de Shopify con un solo producto descuentan el stock (por SKU o nombre igual al de Productos).
 
 ## Dónde está cada cosa

@@ -24,7 +24,7 @@ export default async function LoyaltyPage() {
   const supabase = await createClient();
   const [{ data: people }, { data: buys }, { data: sent }] = await Promise.all([
     supabase.from("contacts").select("id, full_name, first_name, mobile, phone, city, birthday").is("deleted_at", null).eq("audience", "consumer").eq("do_not_contact", false).limit(5000),
-    supabase.from("purchases").select("contact_id, purchased_on, total").limit(20000),
+    supabase.from("purchases").select("contact_id, purchased_on, total").not("contact_id", "is", null).limit(20000),
     supabase.from("activities").select("contact_id").eq("type", "message").in("subject", ["WhatsApp de reactivación", "WhatsApp de cumpleaños", "WhatsApp a cliente VIP"]).gte("occurred_at", since).limit(5000),
   ]);
   const nudged = new Set((sent ?? []).map((a) => a.contact_id));

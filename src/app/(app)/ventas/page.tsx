@@ -28,10 +28,10 @@ export default async function VentasPage() {
   const supabase = await createClient();
   const [{ data: year }, { data: recent }, { data: runs }, { data: open }] = await Promise.all([
     supabase.from("purchases").select("purchased_on, total, channel, origin, sold_by, contact_id").eq("status", "done").gte("purchased_on", yearStart).limit(20000),
-    supabase.from("purchases").select("id, purchased_on, items, total, channel, origin, status, source, reference, contact_id, contacts(full_name), seller:profiles!purchases_sold_by_fkey(full_name)").order("purchased_on", { ascending: false }).order("created_at", { ascending: false }).limit(25),
+    supabase.from("purchases").select("id, purchased_on, items, total, channel, origin, status, source, reference, contact_id, company_id, trade_show_id, contacts(full_name), companies(name), trade_shows(name), seller:profiles!purchases_sold_by_fkey(full_name)").order("purchased_on", { ascending: false }).order("created_at", { ascending: false }).limit(25),
     supabase.from("sales_import_runs").select("id, file_name, source, stats, created_at").order("created_at", { ascending: false }).limit(8),
     // Orders still open (to ship, waiting for the voucher...): nothing gets forgotten.
-    supabase.from("purchases").select("id, purchased_on, items, total, status, delivery, contact_id, contacts(full_name, mobile)").neq("status", "done").neq("status", "cancelled").order("purchased_on").limit(100),
+    supabase.from("purchases").select("id, purchased_on, items, total, status, delivery, contact_id, company_id, trade_show_id, contacts(full_name, mobile), companies(name), trade_shows(name)").neq("status", "done").neq("status", "cancelled").order("purchased_on").limit(100),
   ]);
   const { data: people } = await supabase.from("profiles").select("id, full_name");
   const nameOf = new Map((people ?? []).map((p) => [p.id, p.full_name as string]));
@@ -46,7 +46,7 @@ export default async function VentasPage() {
   const byChannel = group(rows, (r) => r.channel);
   const bySeller = group(rows, (r) => (r.sold_by ? nameOf.get(r.sold_by) ?? "—" : L("Not set", "Sin asignar")));
   const byOrigin = group(rows, (r) => r.origin || L("Not set", "Sin dato"));
-  const buyers = new Set(rows.map((r) => r.contact_id)).size;
+  const buyers = new Set(rows.map((r) => r.contact_id).filter(Boolean)).size;
   const tile = (label: string, value: string, hint?: string) => (
     <div className="rounded-2xl border border-line bg-white px-4 py-3">
       <p className="text-xs text-muted">{label}</p>
@@ -97,7 +97,7 @@ export default async function VentasPage() {
             {((open ?? []) as any[]).map((o) => (
               <li key={o.id} className="flex flex-wrap items-baseline gap-x-3 py-1.5">
                 <span className="rounded-full bg-white px-2 py-0.5 text-xs font-medium text-amber-900">{STATUS_LABEL[o.status as SaleStatus] ?? o.status}</span>
-                <Link href={`/contacts/${o.contact_id}`} className="font-medium hover:underline">{o.contacts?.full_name ?? "—"}</Link>
+                <BuyerLink p={o} className="font-medium hover:underline" />
                 <span className="text-stone-700">{o.items}</span>
                 {o.delivery && <span className="text-xs text-muted">{o.delivery}</span>}
                 <span className="ml-auto text-xs text-muted">{fmtDate(o.purchased_on, lang)} · {soles(o.total)}</span>
@@ -121,7 +121,7 @@ export default async function VentasPage() {
               {((recent ?? []) as any[]).map((p) => (
                 <tr key={p.id} className="border-t border-line align-top">
                   <td className="whitespace-nowrap py-1.5 pr-3">{fmtDate(p.purchased_on, lang)}</td>
-                  <td className="py-1.5 pr-3"><Link href={`/contacts/${p.contact_id}`} className="hover:underline">{p.contacts?.full_name ?? "—"}</Link></td>
+                  <td className="py-1.5 pr-3"><BuyerLink p={p} className="hover:underline" /></td>
                   <td className="py-1.5 pr-3 text-stone-700">{p.items}{p.reference ? <span className="text-xs text-muted"> · #{p.reference}</span> : null}</td>
                   <td className="whitespace-nowrap py-1.5 pr-3">{p.origin || CHANNEL[p.channel] || p.channel}<span className="block text-[11px] text-muted">{p.status && p.status !== "done" ? STATUS_LABEL[p.status as SaleStatus] : `${L("via", "por")} ${SOURCE[p.source] ?? p.source}`}</span></td>
                   <td className="py-1.5 pr-3">{p.seller?.full_name ?? "—"}</td>
@@ -152,4 +152,19 @@ export default async function VentasPage() {
       {me.role === "admin" && <ConnectFolder />}
     </div>
   );
+}
+
+type One<T> = T | T[] | null | undefined;
+const one = <T,>(v: One<T>) => (Array.isArray(v) ? v[0] : v) ?? null;
+
+// A sale belongs to a person, a company or a feria: link to whichever it is.
+function BuyerLink({ p, className }: {
+  p: { contact_id: string | null; company_id: string | null; trade_show_id: string | null;
+    contacts?: One<{ full_name: string | null }>; companies?: One<{ name: string }>; trade_shows?: One<{ name: string }> };
+  className?: string;
+}) {
+  if (p.contact_id) return <Link href={`/contacts/${p.contact_id}`} className={className}>{one(p.contacts)?.full_name ?? "—"}</Link>;
+  if (p.company_id) return <Link href={`/companies/${p.company_id}`} className={className}>{one(p.companies)?.name ?? "—"} <span className="text-xs text-muted-foreground">(empresa)</span></Link>;
+  if (p.trade_show_id) return <Link href={`/shows/${p.trade_show_id}`} className={className}>{one(p.trade_shows)?.name ?? "—"} <span className="text-xs text-muted-foreground">(feria)</span></Link>;
+  return <span>—</span>;
 }
