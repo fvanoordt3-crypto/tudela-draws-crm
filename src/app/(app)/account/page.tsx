@@ -39,6 +39,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     <div className="max-w-md space-y-5">
       <h1 className="text-2xl font-semibold tracking-tight">{lang === "it" ? "Configuración" : "Settings"}</h1>
       <p className="text-sm text-muted">{me.full_name} · {me.email}</p>
+      {me.role === "admin" && <a href="/team" className="inline-block rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium hover:bg-stone-50">{lang === "it" ? "Usuarios y permisos →" : "Users & permissions →"}</a>}
       <nav className="flex flex-wrap gap-1.5 text-xs">
         {[["#mailbox", lang === "it" ? "Correo y calendario" : "Email & calendar"], ["#time-zone", lang === "it" ? "Zona horaria" : "Time zone"], ...(me.role !== "viewer" ? [["#signature", lang === "it" ? "Firma de correo" : "Email signature"]] : []), ...(me.role !== "viewer" ? [["#video", lang === "it" ? "Reuniones por video" : "Video meetings"]] : []), ...(booking?.settings ? [["#booking", lang === "it" ? "Enlace de reservas" : "Booking link"]] : []), ["#security", lang === "it" ? "Seguridad" : "Security"], ["#password", "Password"], ["#language", lang === "it" ? "Idioma" : "Language"]].map(([h, l]) => (
           <a key={h} href={h} className="rounded-full border border-line bg-white px-3 py-1 hover:border-brand-500/60">{l}</a>

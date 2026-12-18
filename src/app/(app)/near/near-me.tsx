@@ -22,6 +22,7 @@ const TYPE_LABEL: Record<string, { en: string; it: string; tone: "green" | "blue
   prospect: { en: "Prospect", it: "Prospecto", tone: "blue" },
   partner: { en: "Partner", it: "Aliado", tone: "amber" },
   former_customer: { en: "Former client", it: "Ex cliente", tone: "neutral" },
+  supplier: { en: "Supplier", it: "Proveedor", tone: "neutral" },
 };
 const RADII = [10, 25, 50, 100, 0]; // miles; 0 = any distance
 const PAGE = 40;

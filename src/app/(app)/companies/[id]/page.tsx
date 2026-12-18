@@ -42,6 +42,7 @@ const ACCOUNT: Record<string, { en: string; it: string; tone: "green" | "blue" |
   prospect: { en: "Prospect", it: "Prospecto", tone: "blue" },
   partner: { en: "Partner", it: "Aliado", tone: "amber" },
   former_customer: { en: "Former client", it: "Ex cliente", tone: "neutral" },
+  supplier: { en: "Supplier", it: "Proveedor", tone: "neutral" },
 };
 
 export default async function CompanyPage({ params }: { params: Promise<{ id: string }> }) {

@@ -2,14 +2,20 @@
 
 import { useState, useTransition } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { addPurchase, deletePurchase } from "@/app/actions/purchases";
+import { addPurchase, deletePurchase, setPurchaseStatus } from "@/app/actions/purchases";
+import { STATUS_LABEL, type SaleStatus } from "@/lib/sales-import";
 
-export type Purchase = { id: string; purchased_on: string; channel: string; items: string; total: number | null };
+export type Purchase = {
+  id: string; purchased_on: string; channel: string; items: string; total: number | null;
+  status?: SaleStatus; origin?: string | null; cost?: number | null; payment_method?: string | null; promo_code?: string | null; delivery?: string | null;
+};
+const ORIGINS = ["Anuncio Instagram", "Instagram orgánico", "WhatsApp referidos", "WhatsApp orgánico", "Anuncio IG a WhatsApp", "Punto de venta", "Feria", "Tienda web", "Collab"];
 
 const CH: Record<string, { en: string; it: string }> = {
   web: { en: "Website", it: "Web" },
   instagram: { en: "Instagram", it: "Instagram" },
   whatsapp: { en: "WhatsApp", it: "WhatsApp" },
+  facebook: { en: "Facebook", it: "Facebook" },
   popup: { en: "Pop-up", it: "Feria / pop-up" },
   store: { en: "Store", it: "Tienda" },
   other: { en: "Other", it: "Otro" },
@@ -22,7 +28,8 @@ export function PurchasesCard({ contactId, purchases, lang, canEdit }: { contact
   const [open, setOpen] = useState(false);
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
-  const spent = purchases.reduce((s, p) => s + (p.total ?? 0), 0);
+  const done = purchases.filter((p) => (p.status ?? "done") === "done");
+  const spent = done.reduce((s, p) => s + Number(p.total ?? 0), 0);
   const last = purchases[0]?.purchased_on;
   const days = last ? Math.floor((Date.now() - new Date(last + "T12:00:00").getTime()) / 86400000) : null;
 
@@ -34,7 +41,7 @@ export function PurchasesCard({ contactId, purchases, lang, canEdit }: { contact
       </div>
       {purchases.length > 0 && (
         <p className="mb-2 text-xs text-muted">
-          {L(`${purchases.length} purchase(s) · ${soles(spent)} total`, `${purchases.length} compra(s) · ${soles(spent)} en total`)}
+          {L(`${done.length} purchase(s) · ${soles(spent)} total`, `${done.length} compra(s) · ${soles(spent)} en total`)}
           {days != null && (days > 120 ? L(` · last one ${days} days ago, time to reactivate`, ` · última hace ${days} días, toca reactivar`) : L(` · last one ${days} days ago`, ` · última hace ${days} días`))}
         </p>
       )}
@@ -50,6 +57,15 @@ export function PurchasesCard({ contactId, purchases, lang, canEdit }: { contact
             {Object.entries(CH).map(([v, l]) => <option key={v} value={v}>{l[lang]}</option>)}
           </select>
           <input type="date" name="purchased_on" className="rounded-md border border-line px-2 py-1.5 text-sm" />
+          <select name="status" defaultValue="done" className="rounded-md border border-line px-2 py-1.5 text-sm">
+            {(Object.keys(STATUS_LABEL) as SaleStatus[]).map((v) => <option key={v} value={v}>{STATUS_LABEL[v]}</option>)}
+          </select>
+          <select name="origin" defaultValue="" className="rounded-md border border-line px-2 py-1.5 text-sm">
+            <option value="">{L("Origin…", "Origen…")}</option>
+            {ORIGINS.map((o) => <option key={o} value={o}>{o}</option>)}
+          </select>
+          <input name="cost" inputMode="decimal" placeholder={L("S/ cost", "S/ costo")} className="rounded-md border border-line px-2 py-1.5 text-sm" />
+          <input name="payment_method" placeholder={L("Paid with (Yape, Plin…)", "Pago (Yape, Plin…)")} className="rounded-md border border-line px-2 py-1.5 text-sm" />
           <button disabled={pending} className="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">{L("Save", "Guardar")}</button>
           {err && <p className="text-xs text-red-600 sm:col-span-4">{err}</p>}
         </form>
@@ -59,8 +75,15 @@ export function PurchasesCard({ contactId, purchases, lang, canEdit }: { contact
           {purchases.map((p) => (
             <li key={p.id} className="flex items-center gap-2 py-2 text-sm">
               <span className="w-20 shrink-0 text-xs text-muted tabular">{p.purchased_on}</span>
-              <span className="min-w-0 flex-1 truncate">{p.items}</span>
-              <span className="text-xs text-muted">{(CH[p.channel] ?? CH.other)[lang]}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate">{p.items}</span>
+                <span className="block truncate text-[11px] text-muted">{[p.origin || (CH[p.channel] ?? CH.other)[lang], p.payment_method, p.promo_code && `${L("code", "código")} ${p.promo_code}`, p.cost != null && `${L("cost", "costo")} ${soles(Number(p.cost))}`, p.delivery].filter(Boolean).join(" · ")}</span>
+              </span>
+              {canEdit ? (
+                <select value={p.status ?? "done"} disabled={pending} onChange={(e) => start(async () => { await setPurchaseStatus(p.id, contactId, e.target.value); })} className={`rounded-md border px-1 py-0.5 text-[11px] ${(p.status ?? "done") === "done" ? "border-line text-muted" : "border-amber-300 bg-amber-50 text-amber-900"}`}>
+                  {(Object.keys(STATUS_LABEL) as SaleStatus[]).map((v) => <option key={v} value={v}>{STATUS_LABEL[v]}</option>)}
+                </select>
+              ) : <span className="text-xs text-muted">{STATUS_LABEL[p.status ?? "done"]}</span>}
               {p.total != null && <span className="tabular text-xs">{soles(Number(p.total))}</span>}
               {canEdit && <button type="button" aria-label={L("Delete", "Eliminar")} onClick={() => start(async () => { await deletePurchase(p.id, contactId); })} className="text-stone-400 hover:text-red-600"><Trash2 size={14} /></button>}
             </li>

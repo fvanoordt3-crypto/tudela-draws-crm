@@ -77,7 +77,10 @@ export default async function VentasPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{L("Sales", "Ventas")}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-2xl font-semibold tracking-tight">{L("Sales", "Ventas")}</h1>
+          <Link href="/loyalty" className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium hover:bg-stone-50">{L("Loyalty: who to message today →", "Fidelización: a quién escribir hoy →")}</Link>
+        </div>
         <p className="text-sm text-muted">{L("Every sale from the web store, WhatsApp, Instagram and fairs, matched to the buyer.", "Todas las ventas de la tienda web, WhatsApp, Instagram y ferias, unidas a cada cliente.")}</p>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
