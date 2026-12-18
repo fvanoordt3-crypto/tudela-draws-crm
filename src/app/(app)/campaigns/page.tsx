@@ -19,13 +19,19 @@ export default async function CampaignsPage() {
     supabase.from("campaigns").select("id, name, subject, status, created_at, sent_at, owner_id, profiles(full_name)").order("created_at", { ascending: false }).limit(100),
     supabase.from("campaign_recipients").select("campaign_id, status").limit(100000),
     supabase.from("campaign_templates").select("id, name, category, subject, body").order("name"),
-    supabase.from("contacts").select("id, full_name, mobile, status, audience, custom").is("deleted_at", null).order("full_name").limit(5000),
+    supabase.from("contacts").select("id, full_name, mobile, status, audience, city, custom").is("deleted_at", null).order("full_name").limit(5000),
   ]);
+  // Last purchase per person, for "bought recently / not in 90 days / never bought" segments.
+  const { data: buys } = await supabase.from("purchases").select("contact_id, purchased_on").eq("status", "done").not("contact_id", "is", null).limit(20000);
+  const lastBuy = new Map<string, string>();
+  for (const b of buys ?? []) if (!lastBuy.has(b.contact_id as string) || lastBuy.get(b.contact_id as string)! < (b.purchased_on as string)) lastBuy.set(b.contact_id as string, b.purchased_on as string);
+  const { data: catalogFile } = await supabase.from("sales_files").select("path").eq("kind", "catalog").like("path", "https://%").order("created_at", { ascending: false }).limit(1).maybeSingle();
   // Direct messages: everyone with a mobile (WhatsApp), an Instagram or a Facebook.
   const outreach: OutreachContact[] = (people ?? []).map((c) => {
     const custom = (c.custom ?? {}) as Record<string, unknown>;
     const s = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
-    return { id: c.id as string, name: (c.full_name as string) ?? "", mobile: s(c.mobile), instagram: s(custom.instagram), facebook: s(custom.facebook), status: (c.status as string) ?? null, audience: (c.audience as string) ?? null };
+    return { id: c.id as string, name: (c.full_name as string) ?? "", mobile: s(c.mobile), instagram: s(custom.instagram), facebook: s(custom.facebook), status: (c.status as string) ?? null, audience: (c.audience as string) ?? null,
+      city: (c.city as string) ?? null, lastBuy: lastBuy.get(c.id as string) ?? null };
   }).filter((c) => c.mobile || c.instagram || c.facebook);
   const info = await sendStatus(supabase, me.id, me.email);
   const count = new Map<string, { sent: number; failed: number; queued: number }>();
@@ -42,7 +48,7 @@ export default async function CampaignsPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Outreach</h1>
         <p className="text-sm text-muted">{L("Reach your people where they are: WhatsApp, Instagram, Facebook and email.", "Llega a tu gente donde está: WhatsApp, Instagram, Facebook y correo.")}</p>
       </div>
-      <DirectOutreach contacts={outreach} lang={lang === "it" ? "it" : "en"} canWrite={canWrite(me)} />
+      <DirectOutreach catalogUrl={(catalogFile?.path as string) ?? null} contacts={outreach} lang={lang === "it" ? "it" : "en"} canWrite={canWrite(me)} />
       <h2 className="pt-2 text-lg font-semibold tracking-tight">{L("Email campaigns", "Campañas de correo")}</h2>
       <p className="-mt-3 text-sm text-muted">{L("Send one email to many people. Each one gets their own name, and the unsubscribe link and your company footer are added for you.", "Envía un correo a muchas personas. Cada uno recibe su propio nombre; el enlace para darse de baja y el pie de página se agregan solos.")}</p>
       {info.via && (

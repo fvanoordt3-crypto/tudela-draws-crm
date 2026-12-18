@@ -10,7 +10,7 @@ import { ACTIVITY_OUTCOMES, ACTIVITY_TYPES, BUYING_ROLES, CHANNELS, CONTACT_STAT
 import { daysAgo, fmtDate, localDate } from "@/lib/dates";
 import { stageInfo } from "@/lib/deals";
 import { usd } from "@/lib/shows";
-import { soles } from "@/lib/services";
+import { SERVICE_STAGES, soles } from "@/lib/services";
 import { companySummary } from "@/lib/company-summary";
 import { Badge, Card, Empty, STATUS_TONE } from "@/components/ui";
 import { AddPersonButton } from "@/components/add-person-button";
@@ -55,7 +55,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
   // Sales card opens on this year so far (vs the same days last year); other periods load from the card.
   const salesToday = localDate();
   const salesStart = salesRange(salesToday.slice(0, 4), salesToday);
-  const [s, { data: former }, { data: master }, { data: seats }, { data: distributors }, { data: buyers }, files, orders, sales, { data: buys }] = await Promise.all([
+  const [s, { data: former }, { data: master }, { data: seats }, { data: distributors }, { data: buyers }, files, orders, sales, { data: buys }, { data: projects }] = await Promise.all([
     companySummary(supabase, id, { activities: 15 }),
     supabase.from("contact_employments").select("contact_id, title, end_date, contacts(full_name)").eq("company_id", id).not("end_date", "is", null),
     supabase.from("companies").select("customer_code, price_list, notes, custom, wholesaler_id, owner_id, tier").eq("id", id).maybeSingle(),
@@ -71,6 +71,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
     loadAccountSales(supabase, id, salesStart),
     // Tudela: sales from the Ventas file that belong to this company.
     supabase.from("purchases").select("id, purchased_on, items, total, status").eq("company_id", id).order("purchased_on", { ascending: false }).limit(200),
+    // Collabs, murals and service requests with this company (Proyectos).
+    supabase.from("service_projects").select("id, name, stage, value").eq("company_id", id).is("deleted_at", null).order("created_at", { ascending: false }).limit(50),
   ]);
   if (!s) notFound();
   const hints = await activityExtrasHints(supabase, s.recent.map((a) => a.id), files);
@@ -221,6 +223,19 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                     </li>
                   );
                 })}
+              </ul>
+            )}
+          </Card>
+
+          <Card title={`Proyectos (${(projects ?? []).length})`} action={me.role !== "viewer" ? <Link href={`/services?new=1&company=${s.id}`} className="text-xs font-medium text-brand-700">+ Nuevo</Link> : undefined}>
+            {(projects ?? []).length === 0 ? <p className="text-sm text-muted">Ninguna colaboración ni servicio todavía.</p> : (
+              <ul className="divide-y divide-stone-100 text-sm">
+                {projects!.map((pr) => (
+                  <li key={pr.id} className="flex justify-between gap-3 py-1.5">
+                    <Link href="/services" className="truncate hover:underline">{pr.name}</Link>
+                    <span className="shrink-0 text-xs text-muted">{SERVICE_STAGES.find((x) => x.value === pr.stage)?.it ?? "Perdido"}{pr.value != null ? ` · ${soles(Number(pr.value))}` : ""}</span>
+                  </li>
+                ))}
               </ul>
             )}
           </Card>

@@ -21,11 +21,11 @@ export async function saveService(form: FormData) {
   const name = str(form.get("name"), 200);
   if (!name) return { error: "Ponle un nombre al proyecto." };
   const kind = String(form.get("kind") ?? "");
-  const stage = String(form.get("stage") ?? "brief");
+  const stage = String(form.get("stage") ?? "request");
   const row = {
     name,
     kind: SERVICE_KINDS.some((k) => k.value === kind) ? kind : "other",
-    stage: STAGES.includes(stage) ? stage : "brief",
+    stage: STAGES.includes(stage) ? stage : "request",
     value: money(form.get("value")),
     deposit: money(form.get("deposit")),
     due_date: date(form.get("due_date")),
@@ -41,6 +41,7 @@ export async function saveService(form: FormData) {
     : await supabase.from("service_projects").insert(row);
   if (error) return { error: error.message };
   revalidatePath("/services");
+  revalidatePath("/proyectos");
   return { ok: true };
 }
 
@@ -52,6 +53,7 @@ export async function moveService(id: string, stage: string) {
   const { error } = await supabase.from("service_projects").update({ stage, stage_changed_at: new Date().toISOString() }).eq("id", id);
   if (error) return { error: error.message };
   revalidatePath("/services");
+  revalidatePath("/proyectos");
   return { ok: true };
 }
 
@@ -62,6 +64,7 @@ export async function archiveService(id: string) {
   const { error } = await supabase.from("service_projects").update({ deleted_at: new Date().toISOString() }).eq("id", id);
   if (error) return { error: error.message };
   revalidatePath("/services");
+  revalidatePath("/proyectos");
   return { ok: true };
 }
 
