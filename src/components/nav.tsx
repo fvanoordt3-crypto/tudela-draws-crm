@@ -4,7 +4,7 @@ import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { BarChart3, Brush, Heart, Sparkles, Receipt, BookOpen, Handshake, Send, Building2, CalendarCheck, LogOut, Map as MapIcon, Presentation, Upload, Users, UserCog, Settings } from "lucide-react";
+import { Brush, Building2, ChevronDown, Heart, MoreHorizontal, Sparkles, Receipt, BookOpen, Handshake, Send, CalendarCheck, LogOut, Map as MapIcon, Presentation, TrendingUp, Upload, Users, UserCog, Settings } from "lucide-react";
 import { setLanguage, signOut } from "@/app/actions/session";
 import type { Dict, Lang } from "@/lib/i18n";
 import { label, ROLES } from "@/lib/picklists";
@@ -19,40 +19,16 @@ export function Nav({ t, lang, name, role, manager }: { t: Dict; lang: Lang; nam
     window.addEventListener("nav:pulse", on);
     return () => { window.removeEventListener("nav:pulse", on); clearTimeout(t); };
   }, []);
-  const supervisor = manager || role === "viewer";
   // Most used on top (walkthrough with the sales team, 10 Dec): home, weekly log, contacts, companies,
   // map & territories; everything else below. Sequences are archived: the page still works at
   // /sequences, it is just off the menu.
-  const items = [
-    // Admins, managers and leadership supervise the team; reps run their own day.
-    // Admins and managers: ONE "Today" item (11 Dec, joe: don't waste menu space). The page opens on the team,
-    // with a Team / My day switch at the top. Leadership (view only) has no day of their own: "Team today".
-    role === "viewer" ? { href: "/", label: lang === "it" ? "El equipo hoy" : "Team today", short: lang === "it" ? "Equipo" : "Team", icon: Users, phone: true }
-      : supervisor ? { href: "/", label: lang === "it" ? "Hoy: equipo y mío" : "Today: team & me", short: lang === "it" ? "Hoy" : "Today", icon: CalendarCheck, phone: true }
-      : { href: "/", label: t.myDay, icon: CalendarCheck, phone: true },
-    { href: "/contacts", label: t.contacts, icon: Users, phone: true },
-    // Customers are accounts (companies) more than people, so reps need them on the phone bar.
-    { href: "/companies", label: t.companies, short: lang === "it" ? "Empresas" : "Companies", icon: Building2, phone: false },
-    { href: "/map", label: lang === "it" ? "Mapa y zonas" : "Map & territories", short: lang === "it" ? "Mapa" : "Map", icon: MapIcon, phone: true, also: ["/territories", "/near"] },
-    ...(supervisor ? [{ href: "/insights", label: lang === "it" ? "Dashboard" : "Dashboard", icon: BarChart3, phone: false }] : []),
-    // Client sales ranking (15 Dec): admin and managers only; reps see sales on each account page.
-    // Maestri's B2B ranking by invoices (/sales) is hidden: Tudela's sales live in /ventas.
-    // Tudela: loyalty for past buyers (B2C), services pipeline (murals, collabs, licensing), brand collaborations, B2B deals.
-    { href: "/ventas", label: lang === "it" ? "Ventas" : "Sales", icon: Receipt, phone: false },
-    { href: "/loyalty", label: lang === "it" ? "Fidelización" : "Loyalty", icon: Heart, phone: true },
-    { href: "/services", label: lang === "it" ? "Servicios" : "Services", icon: Brush, phone: false },
-    { href: "/collabs", label: lang === "it" ? "Colaboraciones" : "Collaborations", icon: Sparkles, phone: false },
-    { href: "/deals", label: lang === "it" ? "Negocios B2B" : "B2B deals", icon: Handshake, phone: false },
-    // The samples tracker (/samples) still exists but is hidden from the menu: add the line back if needed.
-    { href: "/catalog", label: lang === "it" ? "Catálogo" : "Catalog", icon: BookOpen, phone: true },
-    { href: "/shows", label: lang === "it" ? "Ferias" : "Shows", icon: Presentation, phone: true },
-    ...(role === "viewer" ? [] : [{ href: "/campaigns", label: "Outreach", icon: Send, phone: false }]),
-    ...(role === "viewer" ? [] : [{ href: "/import", label: t.import, icon: Upload, phone: false }]),
-    // Team (users, roles, security, handing over a departing rep's records) is for the admin only.
-    ...(role === "admin" ? [{ href: "/team", label: t.team, icon: UserCog, phone: false }] : []),
-    { href: "/account", label: lang === "it" ? "Configuración" : "Settings", icon: Settings, phone: false },
-  ];
-  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || !!items.find((i) => i.href === href && "also" in i && i.also?.some((a) => path.startsWith(a))));
+  const { items, more, es } = menu(t, lang, role);
+  void manager;
+  const all = [...items, ...more];
+  const inMore = more.some((i) => i.href !== "/" && (path.startsWith(i.href) || ("also" in i && i.also?.some((a) => path.startsWith(a)))));
+  const [open, setOpen] = useState(false);
+  const showMore = open || inMore;
+  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href) || !!all.find((i) => i.href === href && "also" in i && i.also?.some((a) => path.startsWith(a))));
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-line bg-white md:flex">
@@ -62,8 +38,19 @@ export function Nav({ t, lang, name, role, manager }: { t: Dict; lang: Lang; nam
         </Link>
         <nav className="flex-1 space-y-0.5 px-3">
           {items.map((i) => (
-            <Link key={i.href} href={i.href} data-nav={i.href} className={clsx("flex items-center gap-3 rounded-lg px-3 py-2 text-sm", active(i.href) ? "bg-brand-50 font-medium text-brand-700" : "text-stone-600 hover:bg-stone-50 hover:text-ink", pulse === i.href && "animate-pulse ring-2 ring-brand-500 ring-offset-2")}>
+            <Link key={i.href} href={i.href} data-nav={i.href} className={clsx("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm", active(i.href) ? "bg-brand-50 font-medium text-brand-700" : "text-stone-600 hover:bg-stone-50 hover:text-ink", pulse === i.href && "animate-pulse ring-2 ring-brand-500 ring-offset-2")}>
               <i.icon size={18} strokeWidth={1.8} />
+              {i.label}
+            </Link>
+          ))}
+          <button type="button" onClick={() => setOpen(!showMore)} className="mt-2 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-stone-500 hover:bg-stone-50 hover:text-ink">
+            <MoreHorizontal size={18} strokeWidth={1.8} />
+            {es ? "Más" : "More"}
+            <ChevronDown size={14} className={clsx("ml-auto transition-transform", showMore && "rotate-180")} />
+          </button>
+          {showMore && more.map((i) => (
+            <Link key={i.href} href={i.href} data-nav={i.href} className={clsx("flex items-center gap-3 rounded-lg py-1.5 pl-6 pr-3 text-[13px]", active(i.href) ? "bg-brand-50 font-medium text-brand-700" : "text-stone-500 hover:bg-stone-50 hover:text-ink", pulse === i.href && "animate-pulse ring-2 ring-brand-500 ring-offset-2")}>
+              <i.icon size={16} strokeWidth={1.8} />
               {i.label}
             </Link>
           ))}
@@ -91,7 +78,57 @@ export function Nav({ t, lang, name, role, manager }: { t: Dict; lang: Lang; nam
             <span className="max-w-full truncate px-0.5">{"short" in i && i.short ? i.short : i.label}</span>
           </Link>
         ))}
+        <Link href="/mas" data-nav="/mas" className={clsx("flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-[11px]", path === "/mas" || inMore ? "text-brand-700" : "text-stone-500")}>
+          <MoreHorizontal size={20} strokeWidth={1.8} />
+          <span>{es ? "Más" : "More"}</span>
+        </Link>
       </nav>
     </>
+  );
+}
+
+// Few tabs, quick to reach (client feedback 17 Dec): five main tabs, everything else under "Más".
+// To bring a page back to the main menu, move its line from `more` to `items`.
+function menu(t: Dict, lang: Lang, role: string) {
+  const es = lang === "it";
+  const items = [
+    { href: "/", label: es ? "Hoy" : "Today", icon: CalendarCheck, phone: true },
+    { href: "/contacts", label: t.contacts, icon: Users, phone: true },
+    { href: "/ventas", label: es ? "Ventas" : "Sales", icon: Receipt, phone: true },
+    { href: "/utilidad", label: es ? "Utilidad" : "Profit", icon: TrendingUp, phone: true },
+    { href: "/shows", label: es ? "Eventos y ferias" : "Events & fairs", short: es ? "Eventos" : "Events", icon: Presentation, phone: false },
+  ];
+  const more = [
+    ...(role === "viewer" ? [] : [{ href: "/campaigns", label: "Outreach", icon: Send }]),
+    { href: "/catalog", label: es ? "Productos y stock" : "Products & stock", icon: BookOpen },
+    { href: "/loyalty", label: es ? "Fidelización" : "Loyalty", icon: Heart },
+    { href: "/map", label: es ? "Mapa" : "Map", icon: MapIcon, also: ["/territories", "/near"] },
+    { href: "/services", label: es ? "Murales y servicios" : "Murals & services", icon: Brush },
+    { href: "/collabs", label: es ? "Colaboraciones" : "Collaborations", icon: Sparkles },
+    { href: "/companies", label: es ? "Empresas" : "Companies", icon: Building2 },
+    { href: "/deals", label: es ? "Negocios B2B" : "B2B deals", icon: Handshake },
+    ...(role === "viewer" ? [] : [{ href: "/import", label: t.import, icon: Upload }]),
+    ...(role === "admin" ? [{ href: "/team", label: es ? "Usuarios" : "Users", icon: UserCog }] : []),
+    { href: "/account", label: es ? "Configuración" : "Settings", icon: Settings },
+  ];
+  return { items, more, es };
+}
+
+/** Phone "Más" page: the pages that are not on the bottom bar. */
+export function MoreList({ t, lang, role }: { t: Dict; lang: Lang; role: string }) {
+  const { items, more } = menu(t, lang, role);
+  const extra = [...items.filter((i) => !i.phone), ...more];
+  return (
+    <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+      {extra.map((i) => (
+        <Link key={i.href} href={i.href} className="flex items-center gap-3 px-4 py-3.5 text-sm hover:bg-stone-50">
+          <i.icon size={18} strokeWidth={1.8} className="text-brand-700" />
+          {i.label}
+        </Link>
+      ))}
+      <form action={signOut}>
+        <button className="flex w-full items-center gap-3 px-4 py-3.5 text-sm text-red-700 hover:bg-stone-50"><LogOut size={18} />{t.signOut}</button>
+      </form>
+    </div>
   );
 }
