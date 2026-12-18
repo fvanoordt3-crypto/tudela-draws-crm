@@ -30,6 +30,7 @@ import { activityHeadline } from "@/lib/invite-log";
 import { MeetingNotes } from "@/components/meeting-notes";
 import { RecordMeetingButton } from "@/components/record-meeting";
 import { PurchasesCard, type Purchase } from "@/components/purchases-card";
+import { zonesWith } from "@/lib/delivery";
 import { SalesOrderButton } from "@/components/sales-order-button";
 import { activityExtrasHints } from "@/lib/account-files.server";
 
@@ -47,7 +48,7 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
   // The business card photo(s) and a show badge link, kept from the booth.
   const cardPhotoPaths = ((c.custom?.card?.photos ?? []) as string[]).slice(0, 4);
   // Everything below is asked for at the same time: one trip to the database instead of seven.
-  const [{ data: seatRow }, calConn, { data: co }, terr, { data: cardSigned }, acts, tasks, jobs, known, alerts, show, colleagues, deals, orders, purchases] = await Promise.all([
+  const [{ data: seatRow }, calConn, { data: co }, terr, { data: cardSigned }, acts, tasks, jobs, known, alerts, show, colleagues, deals, orders, purchases, deliveryPcts] = await Promise.all([
     // Held for a rep who hasn't joined yet: show the rep, not the admin holding the record.
     c.custom?.seat_pending && c.custom?.sales_manager
       ? supabase.from("sales_seats").select("display_name").eq("key", c.custom.sales_manager).maybeSingle()
@@ -69,7 +70,8 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
     supabase.from("deals").select("id, name, stage, value, next_step_at").is("deleted_at", null).or(c.company_id ? `contact_id.eq.${id},company_id.eq.${c.company_id}` : `contact_id.eq.${id}`).order("updated_at", { ascending: false }).limit(10),
     // Orders logged for this account, to learn its reorder rhythm.
     supabase.from("activities").select("occurred_at").eq("outcome", "order").or(c.company_id ? `contact_id.eq.${id},company_id.eq.${c.company_id}` : `contact_id.eq.${id}`).order("occurred_at", { ascending: false }).limit(24),
-    supabase.from("purchases").select("id, purchased_on, channel, items, total, status, origin, cost, payment_method, promo_code, delivery").eq("contact_id", id).order("purchased_on", { ascending: false }).limit(50),
+    supabase.from("purchases").select("id, purchased_on, channel, items, total, status, origin, cost, payment_method, promo_code, delivery, delivery_fee, delivery_zone").eq("contact_id", id).order("purchased_on", { ascending: false }).limit(50),
+    supabase.from("app_settings").select("value").eq("key", "delivery_pcts").maybeSingle(),
   ]);
   const seatOwner = c.custom?.seat_pending ? ((seatRow?.display_name as string | undefined) ?? (c.custom?.sales_manager as string | undefined)) : undefined;
   // Offer "Send from CRM" only when the mailbox works and was allowed to send; otherwise a "connect" hint.
@@ -268,7 +270,8 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
               </div>
             ) : null;
           })()}
-          <PurchasesCard contactId={c.id} purchases={(purchases.data ?? []) as Purchase[]} lang={lang} canEdit={me.role !== "viewer"} />
+          <PurchasesCard contactId={c.id} purchases={(purchases.data ?? []) as Purchase[]} lang={lang} canEdit={me.role !== "viewer"}
+            district={c.city ?? ((c.custom ?? {}) as { district?: string }).district ?? null} zones={zonesWith(deliveryPcts.data?.value as string | undefined)} />
           <Card title={L("Deals", "Negocios")} action={me.role !== "viewer" ? <Link href={`/deals?new=1&contact=${c.id}`} className="inline-flex items-center gap-1 text-xs font-medium text-brand-700"><Plus size={14} /> {L("New deal", "Nuevo")}</Link> : undefined}>
             {(deals.data ?? []).length ? (
               <ul className="divide-y divide-line">

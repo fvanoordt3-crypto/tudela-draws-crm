@@ -1,5 +1,6 @@
 "use client";
 
+import { StockSheet, type SheetStatus } from "./stock-sheet";
 import { LOW_STOCK } from "@/lib/business";
 
 import { DateInput } from "@/components/date-input";
@@ -53,7 +54,7 @@ const KINDS: Record<string, { en: string; it: string }> = {
 };
 
 
-export function CatalogView({ products, files, manager, admin, lang, initialQuery = "", customers = [], initialCustomer = "", rep }: { products: Product[]; files: SalesFile[]; manager: boolean; admin: boolean; lang: Lang; initialQuery?: string; customers?: PriceCustomer[]; initialCustomer?: string; rep?: { name: string; email: string } }) {
+export function CatalogView({ products, files, manager, admin, lang, initialQuery = "", customers = [], initialCustomer = "", rep, sheet }: { products: Product[]; files: SalesFile[]; manager: boolean; admin: boolean; lang: Lang; initialQuery?: string; customers?: PriceCustomer[]; initialCustomer?: string; rep?: { name: string; email: string }; sheet?: SheetStatus }) {
   const L = (en: string, it: string) => (lang === "it" ? it : en);
   const [q, setQ] = useState(initialQuery);
   const [forId, setForIdRaw] = useState(initialCustomer);
@@ -145,6 +146,7 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
 
       {tab === "products" ? (
         <>
+          {sheet && <StockSheet status={sheet} admin={admin} />}
           <div className="sticky top-[62px] z-20 -mx-4 space-y-2 bg-canvas/95 px-4 py-2 backdrop-blur sm:mx-0 sm:px-0">
             <div className="relative">
               <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />

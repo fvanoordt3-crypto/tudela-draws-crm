@@ -6,6 +6,8 @@ import { soles } from "@/lib/services";
 import { STATUS_LABEL, type SaleStatus } from "@/lib/sales-import";
 import { SalesUpload } from "./sales-upload";
 import { ConnectFolder } from "./connect-folder";
+import { DeliveryZones } from "./delivery-zones";
+import { zonesWith } from "@/lib/delivery";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +36,11 @@ export default async function VentasPage() {
     supabase.from("purchases").select("id, purchased_on, items, total, status, delivery, contact_id, company_id, trade_show_id, contacts(full_name, mobile), companies(name), trade_shows(name)").neq("status", "done").neq("status", "cancelled").order("purchased_on").limit(100),
   ]);
   const { data: people } = await supabase.from("profiles").select("id, full_name");
+  const [{ data: pcts }, { data: fees }] = await Promise.all([
+    supabase.from("app_settings").select("value").eq("key", "delivery_pcts").maybeSingle(),
+    supabase.from("purchases").select("delivery_fee").gte("purchased_on", monthStart).not("delivery_fee", "is", null).limit(5000),
+  ]);
+  const monthFees = (fees ?? []).reduce((t, f) => t + Number(f.delivery_fee ?? 0), 0);
   const nameOf = new Map((people ?? []).map((p) => [p.id, p.full_name as string]));
   const rows = year ?? [];
   const month = rows.filter((r) => r.purchased_on >= monthStart);
@@ -149,6 +156,10 @@ export default async function VentasPage() {
           </ul>
         </section>
       )}
+      <section className="rounded-2xl border border-line bg-white p-4">
+        <h2 className="mb-2 text-sm font-semibold">Delivery por zona</h2>
+        <DeliveryZones zones={zonesWith(pcts?.value as string | undefined)} admin={me.role === "admin"} monthFees={monthFees} monthCount={(fees ?? []).length} />
+      </section>
       {me.role === "admin" && <ConnectFolder />}
     </div>
   );
