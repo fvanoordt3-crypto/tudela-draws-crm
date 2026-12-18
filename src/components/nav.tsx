@@ -4,7 +4,7 @@ import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { Brush, Building2, Heart, MoreHorizontal, Receipt, BookOpen, Handshake, Send, CalendarCheck, LogOut, Map as MapIcon, Presentation, TrendingUp, Upload, Users, UserCog, Settings } from "lucide-react";
+import { Brush, CreditCard, Building2, Heart, MoreHorizontal, Receipt, BookOpen, Handshake, Send, CalendarCheck, LogOut, Map as MapIcon, Presentation, TrendingUp, Upload, Users, UserCog, Settings } from "lucide-react";
 import { signOut } from "@/app/actions/session";
 import type { Dict, Lang } from "@/lib/i18n";
 import { label, ROLES } from "@/lib/picklists";
@@ -84,6 +84,7 @@ function menu(t: Dict, lang: Lang, role: string) {
     { href: "/services", label: es ? "Proyectos" : "Projects", icon: Brush, phone: false, also: ["/collabs"] },
     { href: "/map", label: es ? "Mapa" : "Map", icon: MapIcon, phone: false, also: ["/territories", "/near"] },
     { href: "/ventas", label: es ? "Ventas" : "Sales", icon: Receipt, phone: true, also: ["/loyalty"] },
+    { href: "/caja", label: es ? "Caja" : "Checkout", icon: CreditCard, phone: true, also: ["/pedidos"] },
     { href: "/utilidad", label: es ? "Utilidad" : "Profit", icon: TrendingUp, phone: true },
     { href: "/shows", label: es ? "Ferias" : "Fairs", icon: Presentation, phone: false },
     { href: "/catalog", label: es ? "Catálogo y stock" : "Catalog & stock", short: es ? "Catálogo" : "Catalog", icon: BookOpen, phone: false },

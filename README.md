@@ -96,3 +96,11 @@ Notas para quien edite el código: el idioma interno `"it"` significa **español
 - Importar fechas de eventos desde fuentes como El Comercio (hoy se cargan uno por uno).
 - Órdenes de Shopify con varios productos: descontar el stock de cada uno.
 - QR distinto por producto en el handtag (hoy todos llevan a Instagram).
+
+## Caja, tienda y boletas electrónicas (propio, sin Shopify)
+
+- **/caja** (iPad, con sesión): elegir productos → el cliente llena nombre, email, DNI → Yape/Plin (QR con monto), tarjeta (lector o SumUp Tap to Pay), efectivo o transferencia → "Confirmar pago" registra la venta, crea el contacto, baja stock y emite la boleta.
+- **/tienda** (pública) y **/pedido/<token>**: el cliente pide, paga y sube su voucher; en **/pedidos** se confirma el pago.
+- **Boletas** (`src/lib/boleta.ts`, `src/lib/sunat.server.ts`, `src/lib/checkout.server.ts`): UBL 2.1 tipo 03, serie B001, firmadas y enviadas por Resumen diario (SEE-Del Contribuyente). Modo **beta** (pruebas SUNAT) por defecto.
+- **Para producción**: RUC habido, Certificado Digital Tributario (.p12, gratis en SOL), alta como emisor SEE-Del Contribuyente, usuario SOL secundario. Se cargan en Pedidos → SUNAT. El certificado y la clave SOL se guardan solo en la tabla `sunat_config` (sin acceso por RLS; nunca en GitHub).
+- Los emails de boleta salen del Gmail/Outlook conectado por quien confirma el pago.
