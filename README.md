@@ -44,6 +44,10 @@ El Excel del cliente (hoja "BD CLIENTES") se reconoce solo: Status, Origen (anun
 
 **Mapa.** Arriba, Lima por distrito (`src/lib/lima-districts.ts` tiene las coordenadas; agrega distritos ahí). Las ventas fuera del Perú salen en "Fuera del Perú" por país (`public.country_of`).
 
+**Delivery por zona.** Se envía desde Miraflores; cada zona de Lima suma un % del total de productos (Ventas › Delivery por zona, el administrador cambia el %). Los distritos de cada zona están en `src/lib/delivery.ts`. Provincias: costo real del courier. El delivery se guarda aparte (`purchases.delivery_fee`), así la utilidad no cambia.
+
+**Stock en vivo desde su hoja.** En Catálogo y stock, el administrador pega el enlace de la hoja de inventario de Google Sheets (compartida: cualquiera con el enlace puede ver). Cada vez que se abre el catálogo (máximo cada 5 minutos) se lee la hoja y se actualiza el stock de cada producto por código o nombre. Código: `src/lib/stock-sheet.ts`.
+
 Las órdenes de Shopify con un solo producto descuentan el stock (por SKU o nombre igual al de Productos).
 
 ## Dónde está cada cosa

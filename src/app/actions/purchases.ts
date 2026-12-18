@@ -31,6 +31,8 @@ export async function addPurchase(form: FormData) {
     origin: text("origin", 60),
     payment_method: text("payment_method", 60),
     purchased_on: String(form.get("purchased_on") || "") || undefined,
+    delivery_zone: text("delivery_zone", 60),
+    delivery_fee: num("delivery_fee"),
   });
   if (error) return { error: error.message };
   revalidatePath(`/contacts/${contactId}`);

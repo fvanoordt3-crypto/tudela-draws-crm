@@ -4,10 +4,12 @@ import { useState, useTransition } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { addPurchase, deletePurchase, setPurchaseStatus } from "@/app/actions/purchases";
 import { STATUS_LABEL, type SaleStatus } from "@/lib/sales-import";
+import { COURIER, ZONES, feeFor, zoneOf, type Zone } from "@/lib/delivery";
 
 export type Purchase = {
   id: string; purchased_on: string; channel: string; items: string; total: number | null;
   status?: SaleStatus; origin?: string | null; cost?: number | null; payment_method?: string | null; promo_code?: string | null; delivery?: string | null;
+  delivery_fee?: number | null; delivery_zone?: string | null;
 };
 const ORIGINS = ["Anuncio Instagram", "Instagram orgánico", "WhatsApp referidos", "WhatsApp orgánico", "Anuncio IG a WhatsApp", "Punto de venta", "Feria", "Tienda web", "Collab"];
 
@@ -23,11 +25,20 @@ const CH: Record<string, { en: string; it: string }> = {
 
 const soles = (n: number) => `S/ ${n.toLocaleString("es-PE", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
-export function PurchasesCard({ contactId, purchases, lang, canEdit }: { contactId: string; purchases: Purchase[]; lang: "en" | "it"; canEdit: boolean }) {
+export function PurchasesCard({ contactId, purchases, lang, canEdit, district = null, zones = ZONES }: {
+  contactId: string; purchases: Purchase[]; lang: "en" | "it"; canEdit: boolean;
+  /** the contact's district, to pick the delivery zone by itself */ district?: string | null; zones?: Zone[];
+}) {
   const L = (en: string, it: string) => (lang === "it" ? it : en);
   const [open, setOpen] = useState(false);
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
+  // Delivery: the zone comes from the contact's district; the fee is a % of the total (src/lib/delivery.ts).
+  const [zoneKey, setZoneKey] = useState(zoneOf(district, zones)?.key ?? (district ? COURIER.key : ""));
+  const [total, setTotal] = useState("");
+  const [fee, setFee] = useState<string | null>(null);
+  const zone = zones.find((z) => z.key === zoneKey) ?? null;
+  const autoFee = feeFor(Number(total.replace(",", ".")) || null, zone);
   const done = purchases.filter((p) => (p.status ?? "done") === "done");
   const spent = done.reduce((s, p) => s + Number(p.total ?? 0), 0);
   const last = purchases[0]?.purchased_on;
@@ -52,7 +63,7 @@ export function PurchasesCard({ contactId, purchases, lang, canEdit }: { contact
         >
           <input type="hidden" name="contact_id" value={contactId} />
           <input name="items" required placeholder={L("What they bought (e.g. 2 felpa towels Golden Panic)", "Qué compró (ej. 2 toallas felpa Golden Panic)")} className="rounded-md border border-line px-2 py-1.5 text-sm sm:col-span-4" />
-          <input name="total" inputMode="decimal" placeholder="S/ total" className="rounded-md border border-line px-2 py-1.5 text-sm" />
+          <input name="total" inputMode="decimal" placeholder={L("S/ products total", "S/ total productos")} value={total} onChange={(e) => setTotal(e.target.value)} className="rounded-md border border-line px-2 py-1.5 text-sm" />
           <select name="channel" defaultValue="instagram" className="rounded-md border border-line px-2 py-1.5 text-sm">
             {Object.entries(CH).map(([v, l]) => <option key={v} value={v}>{l[lang]}</option>)}
           </select>
@@ -66,6 +77,13 @@ export function PurchasesCard({ contactId, purchases, lang, canEdit }: { contact
           </select>
           <input name="cost" inputMode="decimal" placeholder={L("S/ cost", "S/ costo")} className="rounded-md border border-line px-2 py-1.5 text-sm" />
           <input name="payment_method" placeholder={L("Paid with (Yape, Plin…)", "Pago (Yape, Plin…)")} className="rounded-md border border-line px-2 py-1.5 text-sm" />
+          <select name="delivery_zone" value={zoneKey} onChange={(e) => { setZoneKey(e.target.value); setFee(null); }} className="rounded-md border border-line px-2 py-1.5 text-sm" aria-label="Delivery">
+            <option value="">{L("Pick-up / no delivery", "Recojo / sin delivery")}</option>
+            {zones.map((z) => <option key={z.key} value={z.key}>{z.name} · {z.pct}%</option>)}
+            <option value={COURIER.key}>{COURIER.name}</option>
+          </select>
+          <input name="delivery_fee" inputMode="decimal" placeholder={zoneKey === COURIER.key ? L("S/ courier cost", "S/ costo del courier") : L("S/ delivery", "S/ delivery")}
+            value={fee ?? (autoFee != null ? String(autoFee) : "")} onChange={(e) => setFee(e.target.value)} className="rounded-md border border-line px-2 py-1.5 text-sm" />
           <button disabled={pending} className="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">{L("Save", "Guardar")}</button>
           {err && <p className="text-xs text-red-600 sm:col-span-4">{err}</p>}
         </form>
@@ -77,7 +95,7 @@ export function PurchasesCard({ contactId, purchases, lang, canEdit }: { contact
               <span className="w-20 shrink-0 text-xs text-muted tabular">{p.purchased_on}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate">{p.items}</span>
-                <span className="block truncate text-[11px] text-muted">{[p.origin || (CH[p.channel] ?? CH.other)[lang], p.payment_method, p.promo_code && `${L("code", "código")} ${p.promo_code}`, p.cost != null && `${L("cost", "costo")} ${soles(Number(p.cost))}`, p.delivery].filter(Boolean).join(" · ")}</span>
+                <span className="block truncate text-[11px] text-muted">{[p.origin || (CH[p.channel] ?? CH.other)[lang], p.payment_method, p.promo_code && `${L("code", "código")} ${p.promo_code}`, p.cost != null && `${L("cost", "costo")} ${soles(Number(p.cost))}`, p.delivery, p.delivery_fee != null && `delivery ${soles(Number(p.delivery_fee))}`].filter(Boolean).join(" · ")}</span>
               </span>
               {canEdit ? (
                 <select value={p.status ?? "done"} disabled={pending} onChange={(e) => start(async () => { await setPurchaseStatus(p.id, contactId, e.target.value); })} className={`rounded-md border px-1 py-0.5 text-[11px] ${(p.status ?? "done") === "done" ? "border-line text-muted" : "border-amber-300 bg-amber-50 text-amber-900"}`}>

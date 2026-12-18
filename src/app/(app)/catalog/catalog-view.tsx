@@ -1,5 +1,6 @@
 "use client";
 
+import { StockSheet, type SheetStatus } from "./stock-sheet";
 import { LOW_STOCK } from "@/lib/business";
 
 import { DateInput } from "@/components/date-input";
@@ -53,7 +54,7 @@ const KINDS: Record<string, { en: string; it: string }> = {
 };
 
 
-export function CatalogView({ products, files, manager, admin, lang, initialQuery = "", customers = [], initialCustomer = "", rep }: { products: Product[]; files: SalesFile[]; manager: boolean; admin: boolean; lang: Lang; initialQuery?: string; customers?: PriceCustomer[]; initialCustomer?: string; rep?: { name: string; email: string } }) {
+export function CatalogView({ products, files, manager, admin, lang, initialQuery = "", customers = [], initialCustomer = "", rep, sheet }: { products: Product[]; files: SalesFile[]; manager: boolean; admin: boolean; lang: Lang; initialQuery?: string; customers?: PriceCustomer[]; initialCustomer?: string; rep?: { name: string; email: string }; sheet?: SheetStatus }) {
   const L = (en: string, it: string) => (lang === "it" ? it : en);
   const [q, setQ] = useState(initialQuery);
   const [forId, setForIdRaw] = useState(initialCustomer);
@@ -145,6 +146,7 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
 
       {tab === "products" ? (
         <>
+          {sheet && <StockSheet status={sheet} admin={admin} />}
           <div className="sticky top-[62px] z-20 -mx-4 space-y-2 bg-canvas/95 px-4 py-2 backdrop-blur sm:mx-0 sm:px-0">
             <div className="relative">
               <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
@@ -178,7 +180,7 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
                 ))}
               </div>
             )}
-            {mainFormats.length > 1 && <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label={L("Format", "Tipo")}>
+            {false && mainFormats.length > 1 && <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label={L("Format", "Tipo")}>
               {mainFormats.map((key) => {
                 const on = key === "pre_sliced" ? PRE_SLICED.includes(fmt as ProductFormat) : fmt === key;
                 return (
@@ -204,7 +206,7 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
               ))}
               <span className="mx-0.5 h-4 w-px bg-line" />
               <span className="inline-flex shrink-0 items-center gap-1.5">
-                <span className="text-muted">{L(SHORT[column].en, SHORT[column].it)} $</span>
+                <span className="text-muted">{L("Price S/", "Precio S/")}</span>
               <input value={minP} onChange={(e) => setMinP(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" placeholder={L("min", "mín")} aria-label={L("Minimum price", "Precio mínimo")} className="w-16 rounded-lg border border-line bg-white px-2 py-1" />
               <span className="text-muted">–</span>
               <input value={maxP} onChange={(e) => setMaxP(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" placeholder={L("max", "máx")} aria-label={L("Maximum price", "Precio máximo")} className="w-16 rounded-lg border border-line bg-white px-2 py-1" />
