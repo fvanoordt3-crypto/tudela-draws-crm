@@ -1,3 +1,4 @@
+import { EVENT_ALERT_DAYS, SMALL_TEAM } from "@/lib/business";
 import { loadDataHealth, isMine } from "@/lib/data-health.server";
 import { countIssues, ISSUE_ORDER, ISSUE_TEXT } from "@/lib/data-health";
 import { dtf } from "@/lib/intl-cache";
@@ -61,7 +62,8 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
   const sp = await searchParams;
   // Admins, managers and leadership supervise: their home is the team view. "My own accounts" opens this page for their own records.
   // From Team today a manager opens one person's My day (?rep=<id>): the same page, scoped to that person.
-  const supervisor = isManager(viewer) || viewer.role === "viewer";
+  // Tudela is two people (SMALL_TEAM): no team panel, everyone works the whole business from Hoy.
+  const supervisor = !SMALL_TEAM && (isManager(viewer) || viewer.role === "viewer");
   const supabase = await createClient();
   let me: Profile = viewer;
   if (isManager(viewer) && sp.rep && sp.rep !== viewer.id) {
@@ -86,8 +88,8 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
   const territoryOr = assignedOr(me.id, terr);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const scope = (q: any, table?: string): any =>
-    byTerritory ? q.or(territoryOr, table ? { referencedTable: table } : undefined) : q.eq(table ? `${table}.owner_id` : "owner_id", me.id);
-  const listScope = byTerritory ? "assigned=me" : "owner=me";
+    SMALL_TEAM ? q : byTerritory ? q.or(territoryOr, table ? { referencedTable: table } : undefined) : q.eq(table ? `${table}.owner_id` : "owner_id", me.id);
+  const listScope = SMALL_TEAM ? "assigned=all" : byTerritory ? "assigned=me" : "owner=me";
   const [tasksRes, stepsRes, mineRes, myActsRes, teamActsRes, repsRes, alertsRes, conflictsRes, quietRes, showsRes, dealsRes, ordersRes, myCustomersRes, myTieredRes] = await Promise.all([
     supabase.from("tasks").select("id, title, kind, due_at, contact_id, company_id, contacts(full_name, company_name, city, province), companies(name, address, city, province)").eq("assignee_id", me.id).eq("status", "open").lt("due_at", tomorrowStart).order("due_at"),
     scope(supabase.from("contacts").select("id, full_name, company_name, next_step, next_step_at")).is("deleted_at", null).lte("next_step_at", today).order("next_step_at"),
@@ -104,7 +106,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
     scope(supabase.from("contacts").select("id, full_name, company_name, status, last_contacted_at, companies!contacts_company_id_fkey(tier)")).is("deleted_at", null)
       .in("status", ["client", "lead"]).is("next_step_at", null).or(`last_contacted_at.lt.${quietCutoff},last_contacted_at.is.null`)
       .order("last_contacted_at", { ascending: true, nullsFirst: true }).limit(500),
-    supabase.from("trade_shows").select("id, name, starts_on, ends_on, city, state").is("deleted_at", null).gte("starts_on", addDays(today, -7)).lte("starts_on", addDays(today, 45)).order("starts_on").limit(3),
+    supabase.from("trade_shows").select("id, name, starts_on, ends_on, city, state").is("deleted_at", null).gte("starts_on", addDays(today, -7)).lte("starts_on", addDays(today, SMALL_TEAM ? EVENT_ALERT_DAYS : 45)).order("starts_on").limit(5),
     supabase.from("deals").select("id, name, next_step, next_step_at, contact_id, contacts(full_name), companies!deals_company_id_fkey(name)").eq("owner_id", me.id).is("deleted_at", null).not("stage", "in", "(won,lost)").lte("next_step_at", today),
     // A year of my clients' orders, to spot who is due to reorder.
     scope(supabase.from("activities").select("occurred_at, contact_id, contacts!inner(full_name, company_name, owner_id, province)").eq("outcome", "order"), "contacts").gte("occurred_at", addDays(today, -365)).limit(2000),
@@ -172,8 +174,8 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
   const [teamCalls, teamVisits] = teamActsRes.map((r) => r.count ?? 0);
   const reps = Math.max(1, repsRes.data?.length ?? 1);
   const week = [
-    { label: t.calls, mine: myCalls, avg: teamCalls / reps },
-    { label: t.visits, mine: myVisits, avg: teamVisits / reps },
+    { label: t.calls, mine: myCalls, avg: SMALL_TEAM ? null : teamCalls / reps },
+    { label: t.visits, mine: myVisits, avg: SMALL_TEAM ? null : teamVisits / reps },
     { label: t.newContacts, mine: newInPeriod, avg: null as number | null },
   ];
 
@@ -199,6 +201,13 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
     .sort(byUrgency(nowDate));
   const quietCount = quietPeople.length;
 
+  // Who is linked to each upcoming event (organizer, participant...) and who we met there before: shown on the card.
+  const showIds = (showsRes.data ?? []).map((x: { id: string }) => x.id);
+  const linkRes = showIds.length ? await supabase.from("event_contacts").select("trade_show_id, role, contacts(id, full_name)").in("trade_show_id", showIds) : { data: [] };
+  const ROLE_ES: Record<string, string> = { organizer: "organiza", participant: "participa", sponsor: "auspicia", invited: "invitado" };
+  const linksBy = new Map<string, { id: string; name: string; role: string }[]>();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  for (const l of (linkRes.data ?? []) as any[]) if (l.contacts) linksBy.set(l.trade_show_id, [...(linksBy.get(l.trade_show_id) ?? []), { id: l.contacts.id, name: l.contacts.full_name, role: lang === "it" ? ROLE_ES[l.role] ?? l.role : l.role }]);
   const jobAlerts = alertsRes.data?.length ?? 0;
   const conflicts = conflictsRes.data?.length ?? 0;
   const alerts = [
@@ -278,7 +287,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
       <div>
         <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{otherPerson ? L(`${me.full_name}'s day`, `El día de ${me.full_name}`) : `${greeting}, ${me.full_name.split(" ")[0]}`}</h1>
         <p className="text-sm capitalize text-muted">{dateLabel}</p>
-        {byTerritory && (() => {
+        {!SMALL_TEAM && byTerritory && (() => {
           const states = terr.statesByRep.get(me.id) ?? [];
           return (
             <p className="mt-1 text-xs text-muted">
@@ -410,7 +419,7 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
             </Card>
           )}
           {(showsRes.data ?? []).length > 0 && (
-            <Card title={<span className="flex items-center gap-2"><Presentation size={15} className="text-brand-600" /> {L("Trade shows", "Ferias")}</span>} action={dl(R.shows)}>
+            <Card title={<span className="flex items-center gap-2"><Presentation size={15} className="text-brand-600" /> {L("Upcoming events", "Próximos eventos")}</span>} action={dl(R.shows)}>
               <ul className="space-y-2">
                 {(showsRes.data ?? []).map((s) => {
                   const live = s.starts_on <= today && (s.ends_on ?? s.starts_on) >= today;
@@ -418,7 +427,8 @@ export default async function MyDay({ searchParams }: { searchParams: Promise<{ 
                     <li key={s.id} className="flex items-center gap-2">
                       <Link href={`/shows/${s.id}`} className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{editionLabel(s)}</p>
-                        <p className="truncate text-xs text-muted">{fmtDate(s.starts_on, lang)} · {[s.city, s.state].filter(Boolean).join(", ")}</p>
+                        <p className="truncate text-xs text-muted">{fmtDate(s.starts_on, lang)}{(() => { const n = Math.round((Date.parse(s.starts_on) - Date.parse(today)) / 86400000); return n > 0 ? L(` · in ${n} days`, ` · en ${n} días`) : ""; })()} · {[s.city, s.state].filter(Boolean).join(", ")}</p>
+                        {(linksBy.get(s.id) ?? []).length > 0 && <p className="truncate text-xs text-stone-600">{(linksBy.get(s.id) ?? []).slice(0, 4).map((c) => `${c.name} (${c.role})`).join(", ")}</p>}
                       </Link>
                       {live && <Link href={`/shows/${s.id}/capture`} className="shrink-0 rounded-lg bg-brand-600 px-2.5 py-1.5 text-xs font-medium text-white">{L("Add leads", "Agregar lead")}</Link>}
                     </li>

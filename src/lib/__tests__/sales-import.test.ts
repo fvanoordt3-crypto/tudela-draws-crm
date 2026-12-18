@@ -28,4 +28,19 @@ describe("sales import", () => {
     const s = saleFromStoreOrder({ name: "#1002", created_at: "2026-12-10T12:00:00-05:00", email: "X@Y.PE", total_price: "148.00", customer: { first_name: "Sol", last_name: "Rey" }, line_items: [{ name: "Toalla delgada INTI", quantity: 2 }], shipping_address: { city: "Trujillo", province: "La Libertad" } });
     expect(s).toMatchObject({ ref: "1002", date: "2026-12-10", email: "x@y.pe", total: 148, items: "2 Toalla delgada INTI", dept: "LL", name: "Sol Rey" });
   });
+  it("reads Tudela's customer Excel (BD CLIENTES): status, origin, cost, DNI, district", () => {
+    const h = ["Cliente", "Status", "Tipo", "Codigo Promocional", "Sexo", "Edad", "Documento de Identidad", "DNI", "Telefono", "Correo", "Origen", "Fecha de ingreso lead", "Distrito", "Realizar entrega en:", "Tipo de producto", "Diseño", "# de productos", "Precio Total", "Precio Unitario", "Fecha de pago", "Banco Transferencia", "EGRESO", "CANTIDAD", "TOTAL", "UTILIDAD"];
+    const row = (o: Record<string, unknown>) => h.map((k) => o[k] ?? "");
+    const r = salesFromSheet(h, [
+      row({ Cliente: "Ana  Pérez", Status: "Concretado", Tipo: "Persona", DNI: 1234567, Telefono: 987654321, Origen: "AD IG", "Fecha de pago": "15/02/25", Distrito: "Surco", "Tipo de producto": "Toalla de Microfibra Grande", "Diseño": "Mirror Waves", "# de productos": 1, "Precio Total": 160, "Precio Unitario": 160, "Banco Transferencia": "Yape", EGRESO: 80, CANTIDAD: 1, TOTAL: 80 }),
+      row({ Cliente: "Ana  Pérez", Status: "Concretado", Telefono: 987654321, Origen: "AD IG", Distrito: "Surco", "Tipo de producto": "Toalla de Microfibra Grande", "Diseño": "Mirror Waves", "# de productos": 1, "Precio Total": 160, EGRESO: 80, CANTIDAD: 1 }),
+      row({ Cliente: "Surf Shop SAC", Status: "Pendiente Envío", Tipo: "Empresa", Origen: "WSP REFERIDOS", "Fecha de pago": "2025-03-01", Distrito: "Arequipa", "Tipo de producto": "Polo", "# de productos": 2, "Precio Total": 138, EGRESO: 34, CANTIDAD: 2 }),
+    ], "BASE DE DATOS.xlsx");
+    expect(r.sales).toHaveLength(3);
+    expect(r.sales[0]).toMatchObject({ name: "Ana Pérez", date: "2025-02-15", status: "done", origin: "Anuncio Instagram", channel: "instagram", cost: 80, total: 160, dni: "01234567", dept: "LI", items: "Toalla de Microfibra Grande Mirror Waves", payment: "Yape", kind: "person" });
+    // No date: takes the row above, and the identical second towel stays a separate sale.
+    expect(r.sales[1]).toMatchObject({ date: "2025-02-15", nth: 2 });
+    expect(r.sales[2]).toMatchObject({ status: "to_ship", origin: "WhatsApp referidos", cost: 68, qty: 2, dept: "AR", kind: "business", items: "2 Polo" });
+    expect(r.issues.some((i) => i.row === 3 && /sin fecha/.test(i.text))).toBe(true);
+  });
 });

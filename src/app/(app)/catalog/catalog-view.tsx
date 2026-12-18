@@ -1,5 +1,7 @@
 "use client";
 
+import { LOW_STOCK } from "@/lib/business";
+
 import { DateInput } from "@/components/date-input";
 import { ClearFilters } from "@/components/clear-filters";
 import { useMemo, useRef, useState, useTransition } from "react";
@@ -260,7 +262,9 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
                         <span aria-hidden className="flex h-12 w-12 shrink-0 select-none items-center justify-center rounded-lg border border-brand-100 bg-brand-50 font-serif text-lg font-semibold text-brand-600">TD</span>
                       )}
                       <div className="min-w-0 flex-1">
-                        <p className="font-medium leading-snug">{p.name}</p>
+                        <p className="font-medium leading-snug">{p.name}{p.stock != null && (p.stock <= 0
+                          ? <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700">{L("Sold out", "Agotado")}</span>
+                          : p.stock <= LOW_STOCK ? <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">{L(`${p.stock} left`, `Quedan ${p.stock}`)}</span> : null)}</p>
                         <p className="truncate text-xs text-muted">{[p.sku, L(BRAND_LABEL[brandLineOf(p)].en, BRAND_LABEL[brandLineOf(p)].it), p.pack_size].filter(Boolean).join(" · ")}</p>
                         {(p.status === "new" || p.promo || sheets.has(p.id) || hasSpec(p)) && (
                           <p className="mt-0.5 flex flex-wrap gap-1 text-[11px]">
@@ -294,6 +298,10 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
                         )}
                         <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-4">
                           {p.retail_price != null && <Info label={L("Suggested shelf price", "Precio de venta al público")} value={usd2(p.retail_price)} />}
+                          {p.unit_cost != null && <Info label={L("Production cost", "Costo de producción")} value={usd2(p.unit_cost)} />}
+                          {p.unit_cost != null && p.retail_price != null && <Info label={L("Profit per unit", "Utilidad por unidad")} value={usd2(p.retail_price - p.unit_cost)} />}
+                          {p.stock != null && <Info label={L("In stock", "En stock")} value={String(p.stock)} />}
+                          {p.stock != null && p.stock <= 0 && p.sold_out_message && <Info label={L("Sold-out message", "Mensaje de agotado")} value={p.sold_out_message} />}
                           <Info label={L("Item #", "Código")} value={p.sku} />
                           <Info label={L("Unit weight", "Peso unitario")} value={p.unit_weight ?? null} />
                           <Info label={L("Units / case", "Unidades / caja")} value={p.units_per_case != null ? String(p.units_per_case) : null} />
@@ -444,6 +452,9 @@ function ProductForm({ product: p, lang, onClose }: { product: Product | null; l
         <label><Label>{L("Retail FOB $ (they pick up)", "Tienda recojo S/")}</Label><Input name="retail_fob" inputMode="decimal" defaultValue={p?.retail_fob ?? ""} /></label>
         <label><Label>{L("Retail delivered $", "Tienda delivery S/")}</Label><Input name="retail_delivered" inputMode="decimal" defaultValue={p?.retail_delivered ?? ""} /></label>
         <label><Label hint={L("optional", "opcional")}>{L("Suggested shelf price $", "Precio al público S/")}</Label><Input name="retail_price" inputMode="decimal" defaultValue={p?.retail_price ?? ""} /></label>
+        <label><Label hint={L("for profit", "para la utilidad")}>{L("Production cost S/", "Costo de producción S/")}</Label><Input name="unit_cost" inputMode="decimal" defaultValue={p?.unit_cost ?? ""} /></label>
+        <label><Label hint={L("empty = not counted", "vacío = no se cuenta")}>{L("Units in stock", "Unidades en stock")}</Label><Input name="stock" inputMode="numeric" defaultValue={p?.stock ?? ""} /></label>
+        <label className="col-span-2"><Label hint={L("shown when stock is 0", "se muestra cuando el stock es 0")}>{L("Sold-out message", "Mensaje de agotado")}</Label><Input name="sold_out_message" defaultValue={p?.sold_out_message ?? ""} placeholder="Esta ola ya se fue 🌊 Escríbenos para el próximo drop." /></label>
         <fieldset className="col-span-2 grid grid-cols-2 gap-3 rounded-xl border border-amber-300 bg-amber-50/60 p-3">
           <legend className="px-1 text-xs font-semibold text-amber-900">{L("Promotion (optional)", "Promoción (opcional)")}</legend>
           <p className="col-span-2 -mt-1 text-xs text-amber-900">{L("Account Executives can choose this price on a sales order only between these dates. Leave a price empty if that price list has no promotion.", "Los vendedores pueden elegir este precio en un pedido solo entre estas fechas. Deja vacío un precio si esa lista no tiene promoción.")}</p>

@@ -15,6 +15,9 @@ import { AssignOwner } from "./assign";
 import { Attendees } from "./attendees";
 import { ReviewButtons } from "./review-buttons";
 import { BookPhoto } from "./book-photo";
+import { EventPeople } from "./event-people";
+import type { EventRole } from "@/app/actions/event-contacts";
+import { soles } from "@/lib/services";
 
 import { editionLabel, editionNumber, groupSeries, ordinalYear, seriesKey } from "@/lib/show-series";
 import { loadEditionStats, seriesLines } from "@/lib/show-stats";
@@ -90,6 +93,16 @@ export default async function ShowPage({ params, searchParams }: { params: Promi
     : { data: [] as { id: string }[] };
   const clientsSeen = (seenClients ?? []).length;
 
+  // Tudela: who organizes / takes part, and what was sold at the event (sales linked to it, or sold at a fair on those days).
+  const [{ data: linked }, { data: fairSales }] = await Promise.all([
+    supabase.from("event_contacts").select("role, contacts(id, full_name)").eq("trade_show_id", id),
+    supabase.from("purchases").select("total, cost").eq("status", "done").or(`trade_show_id.eq.${id},and(channel.eq.popup,purchased_on.gte.${s.starts_on},purchased_on.lte.${showEnd})`).limit(2000),
+  ]);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const eventPeople = ((linked ?? []) as any[]).filter((l) => l.contacts).map((l) => ({ id: l.contacts.id as string, name: l.contacts.full_name as string, role: l.role as EventRole }));
+  const fairRevenue = (fairSales ?? []).reduce((a, x) => a + Number(x.total ?? 0), 0);
+  const fairProfit = fairRevenue - (fairSales ?? []).reduce((a, x) => a + Number(x.cost ?? 0), 0);
+
   // After the show, the page is the review folder: every lead with what was said at the booth,
   // and the team decides follow up, not interested, or hand to another rep.
   const decisionOf = (l: Lead) => l.custom?.show_review?.decision ?? "";
@@ -148,6 +161,14 @@ export default async function ShowPage({ params, searchParams }: { params: Promi
           <div key={k} className="rounded-2xl border border-line bg-white p-4"><p className="tabular text-xl font-semibold">{v}</p><p className="text-xs text-muted">{k}</p></div>
         ))}
       </div>
+      {!upcoming && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl border border-line bg-white p-4"><p className="tabular text-xl font-semibold">{soles(fairRevenue)}</p><p className="text-xs text-muted">{L(`Sales at the event (${(fairSales ?? []).length})`, `Ventas en el evento (${(fairSales ?? []).length})`)}</p></div>
+          <div className="rounded-2xl border border-line bg-white p-4"><p className="tabular text-xl font-semibold">{soles(fairProfit - total)}</p><p className="text-xs text-muted">{L("Profit after the event's cost", "Utilidad menos el costo del evento")}</p></div>
+          <div className="rounded-2xl border border-line bg-white p-4"><p className="tabular text-xl font-semibold">{total > 0 && fairRevenue > 0 ? `${(fairRevenue / total).toFixed(1)}×` : "–"}</p><p className="text-xs text-muted">{L("Sales per sol spent", "Ventas por cada sol invertido")}</p></div>
+        </div>
+      )}
+      <EventPeople showId={s.id} people={eventPeople} canEdit={canWrite(me)} />
       <p className="text-xs text-muted">{L(
         "A show is more than new leads: Clients seen counts client accounts met there (people captured at the show, plus meetings and visits the team logged with clients on show days).",
         "Una feria no son solo leads nuevos: Clientes vistos cuenta las cuentas de clientes que viste ahí (personas registradas en la feria, más reuniones y visitas registradas con clientes en los días de la feria).")}</p>

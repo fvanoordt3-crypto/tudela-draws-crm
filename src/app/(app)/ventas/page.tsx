@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getT, requireProfile } from "@/lib/session";
 import { localDate, fmtDate } from "@/lib/dates";
 import { soles } from "@/lib/services";
+import { STATUS_LABEL, type SaleStatus } from "@/lib/sales-import";
 import { SalesUpload } from "./sales-upload";
 import { ConnectFolder } from "./connect-folder";
 
@@ -25,10 +26,12 @@ export default async function VentasPage() {
   const monthStart = `${today.slice(0, 7)}-01`;
   const yearStart = `${today.slice(0, 4)}-01-01`;
   const supabase = await createClient();
-  const [{ data: year }, { data: recent }, { data: runs }] = await Promise.all([
-    supabase.from("purchases").select("purchased_on, total, channel, sold_by, contact_id").gte("purchased_on", yearStart).limit(20000),
-    supabase.from("purchases").select("id, purchased_on, items, total, channel, source, reference, contact_id, contacts(full_name), seller:profiles!purchases_sold_by_fkey(full_name)").order("purchased_on", { ascending: false }).order("created_at", { ascending: false }).limit(25),
+  const [{ data: year }, { data: recent }, { data: runs }, { data: open }] = await Promise.all([
+    supabase.from("purchases").select("purchased_on, total, channel, origin, sold_by, contact_id").eq("status", "done").gte("purchased_on", yearStart).limit(20000),
+    supabase.from("purchases").select("id, purchased_on, items, total, channel, origin, status, source, reference, contact_id, contacts(full_name), seller:profiles!purchases_sold_by_fkey(full_name)").order("purchased_on", { ascending: false }).order("created_at", { ascending: false }).limit(25),
     supabase.from("sales_import_runs").select("id, file_name, source, stats, created_at").order("created_at", { ascending: false }).limit(8),
+    // Orders still open (to ship, waiting for the voucher...): nothing gets forgotten.
+    supabase.from("purchases").select("id, purchased_on, items, total, status, delivery, contact_id, contacts(full_name, mobile)").neq("status", "done").neq("status", "cancelled").order("purchased_on").limit(100),
   ]);
   const { data: people } = await supabase.from("profiles").select("id, full_name");
   const nameOf = new Map((people ?? []).map((p) => [p.id, p.full_name as string]));
@@ -42,6 +45,7 @@ export default async function VentasPage() {
   };
   const byChannel = group(rows, (r) => r.channel);
   const bySeller = group(rows, (r) => (r.sold_by ? nameOf.get(r.sold_by) ?? "—" : L("Not set", "Sin asignar")));
+  const byOrigin = group(rows, (r) => r.origin || L("Not set", "Sin dato"));
   const buyers = new Set(rows.map((r) => r.contact_id)).size;
   const tile = (label: string, value: string, hint?: string) => (
     <div className="rounded-2xl border border-line bg-white px-4 py-3">
@@ -82,16 +86,33 @@ export default async function VentasPage() {
         {tile(L("Buyers this year", "Clientes este año"), String(buyers))}
         {tile(L("Average ticket", "Ticket promedio"), rows.length ? soles(sum(rows) / rows.length) : "—")}
       </div>
+      {(open ?? []).length > 0 && (
+        <section className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
+          <h2 className="mb-2 text-sm font-semibold">{L(`Open orders (${open!.length})`, `Pedidos abiertos (${open!.length})`)}</h2>
+          <ul className="divide-y divide-amber-200/70 text-sm">
+            {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+            {((open ?? []) as any[]).map((o) => (
+              <li key={o.id} className="flex flex-wrap items-baseline gap-x-3 py-1.5">
+                <span className="rounded-full bg-white px-2 py-0.5 text-xs font-medium text-amber-900">{STATUS_LABEL[o.status as SaleStatus] ?? o.status}</span>
+                <Link href={`/contacts/${o.contact_id}`} className="font-medium hover:underline">{o.contacts?.full_name ?? "—"}</Link>
+                <span className="text-stone-700">{o.items}</span>
+                {o.delivery && <span className="text-xs text-muted">{o.delivery}</span>}
+                <span className="ml-auto text-xs text-muted">{fmtDate(o.purchased_on, lang)} · {soles(o.total)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {me.role !== "viewer" && <SalesUpload />}
       <div className="grid gap-4 lg:grid-cols-2">
         {bars(L("By channel, this year", "Por canal, este año"), byChannel, (k) => CHANNEL[k] ?? k)}
-        {bars(L("By seller, this year", "Por vendedor, este año"), bySeller, (k) => k)}
+        {bySeller.length > 1 ? bars(L("By seller, this year", "Por vendedor, este año"), bySeller, (k) => k) : bars(L("By origin, this year", "Por origen, este año"), byOrigin, (k) => k)}
       </div>
       <section className="rounded-2xl border border-line bg-white p-4">
         <h2 className="mb-2 text-sm font-semibold">{L("Latest sales", "Últimas ventas")}</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs text-muted"><th className="py-1 pr-3 font-normal">{L("Date", "Fecha")}</th><th className="py-1 pr-3 font-normal">{L("Customer", "Cliente")}</th><th className="py-1 pr-3 font-normal">{L("Products", "Productos")}</th><th className="py-1 pr-3 font-normal">{L("Channel", "Canal")}</th><th className="py-1 pr-3 font-normal">{L("Seller", "Vendedor")}</th><th className="py-1 text-right font-normal">Total</th></tr></thead>
+            <thead><tr className="text-left text-xs text-muted"><th className="py-1 pr-3 font-normal">{L("Date", "Fecha")}</th><th className="py-1 pr-3 font-normal">{L("Customer", "Cliente")}</th><th className="py-1 pr-3 font-normal">{L("Products", "Productos")}</th><th className="py-1 pr-3 font-normal">{L("Origin", "Origen")}</th><th className="py-1 pr-3 font-normal">{L("Seller", "Vendedor")}</th><th className="py-1 text-right font-normal">Total</th></tr></thead>
             <tbody>
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               {((recent ?? []) as any[]).map((p) => (
@@ -99,7 +120,7 @@ export default async function VentasPage() {
                   <td className="whitespace-nowrap py-1.5 pr-3">{fmtDate(p.purchased_on, lang)}</td>
                   <td className="py-1.5 pr-3"><Link href={`/contacts/${p.contact_id}`} className="hover:underline">{p.contacts?.full_name ?? "—"}</Link></td>
                   <td className="py-1.5 pr-3 text-stone-700">{p.items}{p.reference ? <span className="text-xs text-muted"> · #{p.reference}</span> : null}</td>
-                  <td className="whitespace-nowrap py-1.5 pr-3">{CHANNEL[p.channel] ?? p.channel}<span className="block text-[11px] text-muted">{L("via", "por")} {SOURCE[p.source] ?? p.source}</span></td>
+                  <td className="whitespace-nowrap py-1.5 pr-3">{p.origin || CHANNEL[p.channel] || p.channel}<span className="block text-[11px] text-muted">{p.status && p.status !== "done" ? STATUS_LABEL[p.status as SaleStatus] : `${L("via", "por")} ${SOURCE[p.source] ?? p.source}`}</span></td>
                   <td className="py-1.5 pr-3">{p.seller?.full_name ?? "—"}</td>
                   <td className="tabular whitespace-nowrap py-1.5 text-right">{soles(p.total)}</td>
                 </tr>
@@ -118,7 +139,7 @@ export default async function VentasPage() {
                 <li key={r.id} className="flex flex-wrap gap-x-3 py-1.5">
                   <span className="font-medium">{r.file_name}</span>
                   <span className="text-xs text-muted">{fmtDate(r.created_at, lang)} · {SOURCE[r.source] ?? r.source}</span>
-                  <span className="ml-auto text-xs text-muted">{L(`${s.saved ?? 0} new sales · ${s.duplicates ?? 0} already loaded · ${s.new_contacts ?? 0} new customers`, `${s.saved ?? 0} ventas nuevas · ${s.duplicates ?? 0} ya cargadas · ${s.new_contacts ?? 0} clientes nuevos`)}</span>
+                  <span className="ml-auto text-xs text-muted">{L(`${s.saved ?? 0} new sales · ${s.duplicates ?? 0} already loaded · ${s.new_contacts ?? 0} new customers`, `${s.saved ?? 0} ventas nuevas · ${s.updated ? `${s.updated} actualizadas · ` : ""}${s.duplicates ?? 0} sin cambios · ${s.new_contacts ?? 0} clientes nuevos`)}</span>
                 </li>
               );
             })}

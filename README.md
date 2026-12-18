@@ -6,20 +6,18 @@ Next.js 15 + Supabase (base de datos, login, archivos) + Cloudflare Workers (hos
 
 ## Qué trae
 
-| Pantalla | Para qué |
+Menú corto (pedido del cliente, 17 dic 2026): cinco pestañas y el resto en **Más**. Para mover una página al menú principal, edita `src/components/nav.tsx` (listas `items` y `more`).
+
+| Pestaña | Para qué |
 |---|---|
-| Mi día | Tareas, seguimientos y cumpleaños del día |
-| Contactos / Empresas | Clientes finales y empresas, con celular, Instagram, Facebook, cumpleaños, departamento |
-| Mapa | Perú coloreado por dónde están los clientes |
-| **Ventas** | Todas las ventas: tienda web, WhatsApp, Instagram, ferias. Subir un Excel/CSV, conectar una carpeta o la tienda web |
-| **Fidelización** | A quién escribir hoy por WhatsApp: cumpleaños, compradores para reactivar, VIP |
-| **Servicios** | Murales, colaboraciones y licencias: Brief → Propuesta → Adelanto → Producción → Entregado |
-| **Colaboraciones** | Marcas con las que se trabajó o a las que proponer (Billabong, Volcom, Mis Olas…) |
-| Negocios B2B | Tiendas de surf, hoteles, regalos corporativos, venta por mayor |
-| Catálogo | Productos Verano 2026-27 con fotos y precios en soles |
-| Ferias | Ferias del Perú para elegir, y a quién conocieron en cada una |
-| Outreach | WhatsApp, Instagram, Facebook y correo a grupos de clientes |
-| Importar | Contactos desde Excel (consumidores o empresas) |
+| **Hoy** | Tareas, seguimientos, cumpleaños y próximos eventos con sus contactos |
+| **Contactos** | Clientes, prospects, consumidores, surf shops, hoteles; varias personas por empresa |
+| **Ventas** | Todas las ventas y los pedidos abiertos (pendiente de envío, espera de voucher…). Subir el Excel cada semana sin duplicar |
+| **Utilidad** | Utilidad del mes (precio menos costo) contra la meta de S/ 4,000, y qué productos dejan más |
+| **Eventos y ferias** | Ferias con costo, leads, ventas y utilidad; contactos que organizan o participan |
+| Más › Outreach, Productos y stock, Fidelización, Mapa, Murales y servicios, Colaboraciones, Empresas, Negocios B2B, Importar, Usuarios, Configuración | |
+
+Números del negocio que se pueden cambiar (meta mensual, aviso de eventos, stock bajo): `src/lib/business.ts`.
 
 ## Cómo entran los datos
 
@@ -32,7 +30,11 @@ Next.js 15 + Supabase (base de datos, login, archivos) + Cloudflare Workers (hos
 | Formularios web / newsletter | `/api/leads/website?key=...` | `src/app/api/leads/` |
 | A mano | Ficha del contacto › Compras › Registrar compra | `src/components/purchases-card.tsx` |
 
-Cada venta se une al cliente por celular, correo o Instagram; si no existe, se crea. Nunca se cuenta dos veces la misma venta.
+Cada venta se une al cliente por celular, correo, Instagram, DNI o nombre; si no existe, se crea. Nunca se cuenta dos veces la misma venta: volver a subir el mismo Excel actualiza el estado, el costo y el precio de las ventas que ya estaban.
+
+El Excel del cliente (hoja "BD CLIENTES") se reconoce solo: Status, Origen (anuncio IG, IG orgánico, WhatsApp referidos…), Tipo de producto, Diseño, EGRESO × CANTIDAD como costo, DNI, distrito → departamento. Antes de guardar se muestran las filas raras (sin fecha, celular raro, venta sin costo). Para enseñarle un título de columna nuevo: `HEADERS` en `src/lib/sales-import.ts`.
+
+Las órdenes de Shopify con un solo producto descuentan el stock (por SKU o nombre igual al de Productos).
 
 ## Dónde está cada cosa
 
@@ -40,7 +42,7 @@ Cada venta se une al cliente por celular, correo o Instagram; si no existe, se c
 |---|---|
 | Código | Este repositorio (GitHub, privado) |
 | Estructura de la base de datos | `supabase/migrations/` (en orden) y todo junto en `supabase/setup/all-migrations.sql` |
-| Datos de prueba (nombres falsos) | `supabase/seed/demo-consumers.sql`, `supabase/seed/demo-business.sql` (etiqueta `demo`) |
+| Datos de prueba (nombres falsos) | `supabase/seed/demo-consumers.sql`, `supabase/seed/demo-business.sql` (etiqueta `demo`). Ya no están cargados: la base tiene los datos reales |
 | Datos reales | Supabase (proyecto "Tudela Draws CRM", São Paulo) |
 | Copia de seguridad diaria | GitHub Actions › "Database backup" (cifrada, 30 días). Ver `.github/workflows/db-backup.yml` |
 | Claves públicas (URL y anon key de Supabase) | `.env.production` (son públicas, van al navegador) |
@@ -77,3 +79,6 @@ Notas para quien edite el código: el idioma interno `"it"` significa **español
 - Mensajes directos de Instagram y Facebook al CRM (misma app de Meta que WhatsApp).
 - Conectar la tienda web cuando esté lista (webhook de pedidos, ver arriba).
 - Pasar Supabase, Cloudflare y GitHub a cuentas de Tudela Draws.
+- Importar fechas de eventos desde fuentes como El Comercio (hoy se cargan uno por uno).
+- Órdenes de Shopify con varios productos: descontar el stock de cada uno.
+- QR distinto por producto en el handtag (hoy todos llevan a Instagram).

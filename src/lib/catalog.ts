@@ -35,6 +35,10 @@ export interface Product {
   /** lb (bulk) or case (pre-sliced). Pre-sliced items are priced per case in all four columns, except catch weight. */
   retail_unit?: "lb" | "case" | null;
   promo?: string | null;
+  /** Tudela: production cost per unit (for profit), units in stock (null = not counted) and the sold-out message. */
+  unit_cost?: number | null;
+  stock?: number | null;
+  sold_out_message?: string | null;
   /** Promotion price per price list column and the dates it runs (crm-import/21-order-prices.sql). */
   promo_price?: number | null;
   promo_dist_delivered?: number | null;
