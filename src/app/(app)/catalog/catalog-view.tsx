@@ -178,7 +178,7 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
                 ))}
               </div>
             )}
-            {mainFormats.length > 1 && <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label={L("Format", "Tipo")}>
+            {false && mainFormats.length > 1 && <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label={L("Format", "Tipo")}>
               {mainFormats.map((key) => {
                 const on = key === "pre_sliced" ? PRE_SLICED.includes(fmt as ProductFormat) : fmt === key;
                 return (
@@ -204,7 +204,7 @@ export function CatalogView({ products, files, manager, admin, lang, initialQuer
               ))}
               <span className="mx-0.5 h-4 w-px bg-line" />
               <span className="inline-flex shrink-0 items-center gap-1.5">
-                <span className="text-muted">{L(SHORT[column].en, SHORT[column].it)} $</span>
+                <span className="text-muted">{L("Price S/", "Precio S/")}</span>
               <input value={minP} onChange={(e) => setMinP(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" placeholder={L("min", "mín")} aria-label={L("Minimum price", "Precio mínimo")} className="w-16 rounded-lg border border-line bg-white px-2 py-1" />
               <span className="text-muted">–</span>
               <input value={maxP} onChange={(e) => setMaxP(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" placeholder={L("max", "máx")} aria-label={L("Maximum price", "Precio máximo")} className="w-16 rounded-lg border border-line bg-white px-2 py-1" />
